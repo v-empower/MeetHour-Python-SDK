@@ -28,6 +28,11 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
 
 API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
 
+### Pre-requisites
+1. Go to meethour.io and sign up for the Developer or a higher plan. The API trial is 2 days without a card, or 5 days if you add a card.
+2. Then go to the Developer menu and keep your credentials ready for this SDK.
+3. Python 3.9 or later.
+
 ## Meet Hour Python Example
 
 ```
@@ -126,6 +131,18 @@ def webhooks_start():
 
 ```
 
+### Timeouts
+
+Every API call waits at most 30 seconds by default. Change it with `apiServices.MHApiService(timeout=60)`,
+or pass a `(connect, read)` tuple, as in `requests`.
+
+### Tests
+
+```
+pip install requests cryptography pytest
+python -m pytest tests
+```
+
 ### API End Points Supported
 
 Important points:
@@ -136,7 +153,7 @@ Important points:
 1. To Get Access Token Endpoint : => https://docs.v-empower.com/docs/MeetHour-API/a44a7d7669f91-user-login-get-access-token
 
    ```
-        from meethour.type import LoginType
+        from pymeethour.type import LoginType
         apiservice = apiServices.MHApiService()
 
         loginBody = LoginType.LoginType('CLIENT_ID', 'CLIENT_SECRET', 'GRANT_TYPE', 'EMAIL', 'PASSWORD') # pass values
@@ -150,7 +167,7 @@ Important points:
 2. To schedule a meeting: => https://docs.v-empower.com/docs/MeetHour-API/2de4b757a6312-meeting-schedule-meeting
 
    ```
-        from meethour.type import ScheduleMeetingType
+        from pymeethour.type import ScheduleMeetingType
         apiservice = apiServices.MHApiService()
 
         scheduleMeetingBody= ScheduleMeetingType.("Meeting Test", "123456", "10:00", "PM", "23-06-2030", "Asia/Kolkata")
@@ -162,7 +179,7 @@ Important points:
 3. To Generate JWT Token Endpoint => https://docs.v-empower.com/docs/MeetHour-API/b7e3d0ab3906f-generate-jwt
 
    ```
-        from meethour.type import GenerateJwtType
+        from pymeethour.type import GenerateJwtType
         apiservice = apiServices.MHApiService()
 
         generateJwtBody= GenerateJwtType.GenerateJwt("meeting_id","contact_id") # pass values
@@ -174,7 +191,7 @@ Important points:
 4. To fetch User Details: => https://docs.v-empower.com/docs/MeetHour-API/ff9d0e37d9191-user-details
 
    ```
-        from meethour.type import user_details
+        from pymeethour.type import user_details
         apiservice = apiServices.MHApiService()
 
         userDetailsBody= user_details.user_details(0,0,0,0)
@@ -186,7 +203,7 @@ Important points:
 5. To fetch access Token using Refresh Token: => https://docs.v-empower.com/docs/MeetHour-API/d851be1af9804-get-access-token-using-refresh-token
 
 ```
-    from meethour.type import RefreshToken
+    from pymeethour.type import RefreshToken
     apiservice = apiServices.MHApiService()
 
     refreshTokenBody= RefreshToken.RefreshToken('refresh_token','CLIENT_ID','CLIENT_SECRET','access_token') #pass values
@@ -198,7 +215,7 @@ Important points:
 6. To add a contact in Meet Hour database: => https://docs.v-empower.com/docs/MeetHour-API/bd1e416413e8c-add-contact
 
 ```
-        from meethour.type import AddContactType
+        from pymeethour.type import AddContactType
         apiservice = apiServices.MHApiService()
 
         addContactBody = AddContactType.AddContactType("EMAIL","Fristname","lastname","phone","country_code ","Image","1")     #pass values
@@ -209,7 +226,7 @@ Important points:
 7. To get Timezones of various countries: => https://docs.v-empower.com/docs/MeetHour-API/c688c29bce9b9-timezone-list
 
    ```
-        from meethour.type import time_zone
+        from pymeethour.type import time_zone
         apiservice = apiServices.MHApiService()
 
         timeZoneBody= time_zone.time_zone(0,0,0)
@@ -221,7 +238,7 @@ Important points:
 8. To get list of all the contacts in your Meet Hour account: => https://api.meethour.io/api/{version}/customer/contacts
 
    ```
-        from meethour.type import ContactsType
+        from pymeethour.type import ContactsType
         apiservice = apiServices.MHApiService()
 
         contactsBody = ContactsType.ContactsType(0,0,0)
@@ -233,7 +250,7 @@ Important points:
 9. To make changes in the existing contact details: => https://docs.v-empower.com/docs/MeetHour-API/28cae9187d215-edit-contact
 
    ```
-        from meethour.type import EditContactType
+        from pymeethour.type import EditContactType
         apiservice = apiServices.MHApiService()
 
         editContactsBody= EditContactType.EditContactType("id","countrycode","EMAIL", "Firstname","lastname","Image","1","phone") # pass values
@@ -246,7 +263,7 @@ Important points:
 10. To get Upcoming Meetings: => https://docs.v-empower.com/docs/MeetHour-API/31df88388416d-upcoming-meetings
 
     ```
-        from meethour.type import UpcomingMeetings
+        from pymeethour.type import UpcomingMeetings
         apiservice = apiServices.MHApiService()
 
         upcomingMeetingsBody= UpcomingMeetings.UpcomingMeetings()
@@ -258,10 +275,10 @@ Important points:
 11. To archive a meeting: => https://docs.v-empower.com/docs/MeetHour-API/1dd64523cc6bf-archive-meeting
 
     ```
-        from meethour.type import ArchiveMeeting
+        from pymeethour.type import ArchiveMeeting
         apiservice = apiServices.MHApiService()
 
-        archiveMeetingBody = ArchiveMeeting.ArchiveMeetings("id")   # pass value
+        archiveMeetingBody = ArchiveMeeting.ArchiveMeetings("meeting_id")   # pass the meeting's meeting_id
         ArchiveMeeting_response = apiservice.archive_meetings(token, archiveMeetingBody)
         print(ArchiveMeeting_response)
 
@@ -270,7 +287,7 @@ Important points:
 12. To get the details of a missed meeting: => https://docs.v-empower.com/docs/MeetHour-API/92998e2dda102-missed-meetings
 
     ```
-        from meethour.type import MissedMeeting
+        from pymeethour.type import MissedMeeting
         apiservice = apiServices.MHApiService()
 
         missedMeetingsBody = MissedMeeting.MissedMeetings()
@@ -282,7 +299,7 @@ Important points:
 13. To get completed meetings: => https://docs.v-empower.com/docs/MeetHour-API/aa9ef6a678250-completed-meetings
 
     ```
-        from meethour.type import CompletedMeetingsType
+        from pymeethour.type import CompletedMeetingsType
         apiservice = apiServices.MHApiService()
 
         completedMeetingsBody = CompletedMeetingsType.CompletedMeetings()
@@ -293,7 +310,7 @@ Important points:
 14. To edit an existing meeting: => https://docs.v-empower.com/docs/MeetHour-API/5dedde36380b4-meeting-edit-meeting
 
     ```
-        from meethour.type import EditMeetingType
+        from pymeethour.type import EditMeetingType
         apiservice = apiServices.MHApiService()
 
         editMeetingBody = EditMeetingType.EditMeeting('meeting_id') #pass value
@@ -304,7 +321,7 @@ Important points:
 15. To view a meeting: => https://docs.v-empower.com/docs/MeetHour-API/7e9a0a1e0da7f-meeting-view-meeting
 
     ```
-        from meethour.type import ViewMeetings
+        from pymeethour.type import ViewMeetings
         apiservice = apiServices.MHApiService()
 
         viewMeetingBody = ViewMeetings.ViewMeeting('meeting_id') #pass value
@@ -316,7 +333,7 @@ Important points:
 16. To get all the recordings list: => https://docs.v-empower.com/docs/MeetHour-API/ce7c4fd8cae7e-recording-list
 
     ```
-        from meethour.type import RecordingsList
+        from pymeethour.type import RecordingsList
         apiservice = apiServices.MHApiService()
 
         recordingsListBody = RecordingsList.RecordingsList('Local') # storage location
