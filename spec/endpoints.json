@@ -636,9 +636,12 @@
     "montlyByWeekday",
     "montlyByWeekdayIndex",
     "options",
+    "presentation_mode",
     "recurring_type",
     "repeat_interval",
     "send_calendar_invite",
+    "share_audio",
+    "share_video",
     "show_in_portal",
     "subscription_id",
     "visitors_auto_promote",
@@ -693,10 +696,13 @@
     "old_attend",
     "options",
     "passcode",
+    "presentation_mode",
     "recipientUpdateChoice",
     "recurring_type",
     "repeat_interval",
     "send_calendar_invite",
+    "share_audio",
+    "share_video",
     "show_in_portal",
     "subscription_id",
     "visitors_auto_promote",
@@ -961,8 +967,11 @@
     "enable_meeting_transcriptions",
     "enable_recording",
     "livepad",
+    "presentation_mode",
     "preserve_chat_in_meeting",
     "restore_chat_in_meeting",
+    "share_audio",
+    "share_video",
     "white_board"
    ],
    "auth": true
@@ -1648,6 +1657,7 @@
   "Versioned paths are relative to {base_url}/api/{api_version}/; unversioned ones to {base_url}/.",
   "Every authenticated call sends Authorization: Bearer <access_token> and a JSON body.",
   "Conference reservation (POST/GET/DELETE /conference) is Prosody-only and is not part of the SDKs.",
-  "Left out as private (Meet Hour apps/conference only, per MeetHour-API-Documentation private/docs/Private-API.md): all-features, customer/livestreamsettings, customer/recordsettings, customer/sendemailverification, customer/sendsmsverificationcode, customer/verifysmsverificationcode, meeting/moderatoroptions, meeting/totalparticipants, register, social_login."
+  "Left out as private (Meet Hour apps/conference only, per MeetHour-API-Documentation private/docs/Private-API.md): all-features, customer/livestreamsettings, customer/recordsettings, customer/sendemailverification, customer/sendsmsverificationcode, customer/verifysmsverificationcode, meeting/moderatoroptions, meeting/totalparticipants, register, social_login.",
+  "presentation_mode / share_audio / share_video (1|0, optional) on schedule/edit/editpersonal meeting: portal PR v-empower/MeetHour-Dashboard-Laravel#1563. Omitted on schedule = on; omitted on edit = unchanged. viewmeeting/personalroom meeting.settings carry PRESENTATION_MODE / SHARE_AUDIO / SHARE_VIDEO; customer/available_features lists them."
  ]
 }

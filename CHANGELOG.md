@@ -12,6 +12,7 @@
 - Webhooks: `verify_signature(raw_body, signature, secret)` (HMAC-SHA256, constant-time) and `parse_event(raw_body)`.
 - `spec/endpoints.json`, `tools/generate.py`, and a pytest suite (catalogue coverage, URL building, headers, errors, auto-refresh, webhooks, legacy API, opt-in live smoke test).
 - `py.typed` and type hints.
+- Optional `presentation_mode`, `share_audio` and `share_video` (1/0) on `schedule_meeting`, `edit_meeting` and `edit_personal_meeting`, including the 1.0.x `ScheduleMeeting` and `EditMeeting` types; sent only when set. Left out on schedule means on, left out on edit means unchanged. They need the server release that adds them; an older server ignores them.
 - GitHub Actions test matrix: Python 3.11 to 3.15 on Linux, plus Windows, macOS and an oldest-dependencies job.
 
 ### Changed

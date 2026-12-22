@@ -43,7 +43,10 @@ class EditMeeting:
         passcode: str = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        timezone: str = None
+        timezone: str = None,
+        presentation_mode: int = None,
+        share_audio: int = None,
+        share_video: int = None  # 1/0; left out = unchanged (needs portal #1563)
     ):
         self.attend = attend
         self.meeting_id = meeting_id
@@ -70,6 +73,9 @@ class EditMeeting:
         self.recurring_type = recurring_type
         self.repeat_interval = repeat_interval
         self.timezone = timezone
+        self.presentation_mode = presentation_mode
+        self.share_audio = share_audio
+        self.share_video = share_video
     def prepare(self):
         editMeeting = {}
         editMeeting.update({
@@ -123,4 +129,10 @@ class EditMeeting:
                  editMeeting.update({"repeat_interval" : self.repeat_interval})
         if(self.timezone != None):
                  editMeeting.update({"timezone" : self.timezone})
+        if(self.presentation_mode != None):
+                 editMeeting.update({"presentation_mode": self.presentation_mode})
+        if(self.share_audio != None):
+                 editMeeting.update({"share_audio": self.share_audio})
+        if(self.share_video != None):
+                 editMeeting.update({"share_video": self.share_video})
         return editMeeting

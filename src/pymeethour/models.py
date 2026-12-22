@@ -466,9 +466,12 @@ class ScheduleMeetingRequest(RequestModel):
     montlyByWeekday: Any = None
     montlyByWeekdayIndex: Any = None
     options: Any = None
+    presentation_mode: Any = None
     recurring_type: Any = None
     repeat_interval: Any = None
     send_calendar_invite: Any = None
+    share_audio: Any = None
+    share_video: Any = None
     show_in_portal: Any = None
     subscription_id: Any = None
     visitors_auto_promote: Any = None
@@ -517,10 +520,13 @@ class EditMeetingRequest(RequestModel):
     old_attend: Any = None
     options: Any = None
     passcode: Any = None
+    presentation_mode: Any = None
     recipientUpdateChoice: Any = None
     recurring_type: Any = None
     repeat_interval: Any = None
     send_calendar_invite: Any = None
+    share_audio: Any = None
+    share_video: Any = None
     show_in_portal: Any = None
     subscription_id: Any = None
     visitors_auto_promote: Any = None
@@ -700,8 +706,11 @@ class EditPersonalMeetingRequest(RequestModel):
     enable_meeting_transcriptions: Any = None
     enable_recording: Any = None
     livepad: Any = None
+    presentation_mode: Any = None
     preserve_chat_in_meeting: Any = None
     restore_chat_in_meeting: Any = None
+    share_audio: Any = None
+    share_video: Any = None
     white_board: Any = None
     extra: Dict[str, Any] = field(default_factory=dict)
 

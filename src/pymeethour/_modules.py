@@ -165,7 +165,8 @@ class MeetingsModule(_Module):
             ``meeting_image``, ``meeting_settings``, ``meeting_topic``, ``monthlyBy``,
             ``monthlyByDay``, ``monthlyByWeekday``, ``monthlyByWeekdayIndex``,
             ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``options``,
-            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
+            ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
+            ``send_calendar_invite``, ``share_audio``, ``share_video``,
             ``show_in_portal``, ``subscription_id``, ``visitors_auto_promote``,
             ``visitors_toggle_mode``, ``weeklyWeekDays``
 
@@ -189,10 +190,10 @@ class MeetingsModule(_Module):
             ``live_stream_settings``, ``meeting_agenda``, ``meeting_name``,
             ``meeting_settings``, ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``,
             ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``old_attend``, ``options``,
-            ``passcode``, ``recipientUpdateChoice``, ``recurring_type``,
-            ``repeat_interval``, ``send_calendar_invite``, ``show_in_portal``,
-            ``subscription_id``, ``visitors_auto_promote``, ``visitors_toggle_mode``,
-            ``weeklyWeekDays``
+            ``passcode``, ``presentation_mode``, ``recipientUpdateChoice``,
+            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
+            ``share_audio``, ``share_video``, ``show_in_portal``, ``subscription_id``,
+            ``visitors_auto_promote``, ``visitors_toggle_mode``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.EditMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -247,7 +248,9 @@ class MeetingsModule(_Module):
             ``click_pledge_connect``, ``donor_box_donation``, ``enable_breakout_rooms``,
             ``enable_focus_mode``, ``enable_livestream``, ``enable_loby``,
             ``enable_meeting_transcriptions``, ``enable_recording``, ``livepad``,
-            ``preserve_chat_in_meeting``, ``restore_chat_in_meeting``, ``white_board``
+            ``presentation_mode``, ``preserve_chat_in_meeting``,
+            ``restore_chat_in_meeting``, ``share_audio``, ``share_video``,
+            ``white_board``
 
         Pass a dict, a :class:`pymeethour.models.EditPersonalMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1898,7 +1901,8 @@ class ClientMethods:
             ``meeting_image``, ``meeting_settings``, ``meeting_topic``, ``monthlyBy``,
             ``monthlyByDay``, ``monthlyByWeekday``, ``monthlyByWeekdayIndex``,
             ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``options``,
-            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
+            ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
+            ``send_calendar_invite``, ``share_audio``, ``share_video``,
             ``show_in_portal``, ``subscription_id``, ``visitors_auto_promote``,
             ``visitors_toggle_mode``, ``weeklyWeekDays``
 
@@ -1922,10 +1926,10 @@ class ClientMethods:
             ``live_stream_settings``, ``meeting_agenda``, ``meeting_name``,
             ``meeting_settings``, ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``,
             ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``old_attend``, ``options``,
-            ``passcode``, ``recipientUpdateChoice``, ``recurring_type``,
-            ``repeat_interval``, ``send_calendar_invite``, ``show_in_portal``,
-            ``subscription_id``, ``visitors_auto_promote``, ``visitors_toggle_mode``,
-            ``weeklyWeekDays``
+            ``passcode``, ``presentation_mode``, ``recipientUpdateChoice``,
+            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
+            ``share_audio``, ``share_video``, ``show_in_portal``, ``subscription_id``,
+            ``visitors_auto_promote``, ``visitors_toggle_mode``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.EditMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -2138,7 +2142,9 @@ class ClientMethods:
             ``click_pledge_connect``, ``donor_box_donation``, ``enable_breakout_rooms``,
             ``enable_focus_mode``, ``enable_livestream``, ``enable_loby``,
             ``enable_meeting_transcriptions``, ``enable_recording``, ``livepad``,
-            ``preserve_chat_in_meeting``, ``restore_chat_in_meeting``, ``white_board``
+            ``presentation_mode``, ``preserve_chat_in_meeting``,
+            ``restore_chat_in_meeting``, ``share_audio``, ``share_video``,
+            ``white_board``
 
         Pass a dict, a :class:`pymeethour.models.EditPersonalMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.

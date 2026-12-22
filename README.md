@@ -122,6 +122,17 @@ client.webinars.schedule_webinar(ScheduleWebinarRequest(
 
 The 1.0.x classes in `pymeethour.type` still work wherever a request is accepted.
 
+#### Presentation mode, share audio and share video
+
+`schedule_meeting`, `edit_meeting` and `edit_personal_meeting` accept the optional fields `presentation_mode`, `share_audio` and `share_video` (`1` = on, `0` = off). They are sent only when set. Leave them out when scheduling and they are on; leave them out when editing and the saved value is kept. They can also be sent as `meeting_settings` keys (`PRESENTATION_MODE`, `SHARE_AUDIO`, `SHARE_VIDEO`) or as `options[]` entries; the first one sent decides. `view_meeting` / `personal_room` return them under `meeting.settings`, and `get_available_features` lists them.
+
+```python
+client.meetings.schedule_meeting(..., presentation_mode=1, share_audio=1, share_video=0)
+client.meetings.edit_meeting(meeting_id="MHR123", ..., share_video=1)
+```
+
+They need the Meet Hour server release that adds them; an older server ignores them. The 1.0.x `ScheduleMeeting` and `EditMeeting` types accept them too.
+
 ### Webhooks ([Documentation](https://docs.v-empower.com/docs/MeetHour-API/l1w139chzqcpp-meethour-webhooks))
 
 Meet Hour signs every delivery with an HMAC-SHA256 hex digest of the raw body, keyed with your signing secret (https://portal.meethour.io/customer/webhooksettings), in the `X-Signature` header.

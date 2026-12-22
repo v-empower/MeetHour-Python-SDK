@@ -294,3 +294,52 @@ def test_no_auto_refresh_without_credentials_or_when_disabled():
         with pytest.raises(MeetHourApiError):
             client.view_meeting(meeting_id="M1")
         assert len(responses.calls) == 1
+
+
+SHARE_FIELDS = ("presentation_mode", "share_audio", "share_video")
+
+
+@responses.activate
+def test_presentation_and_share_options_sent_only_when_set(client):
+    from pymeethour.models import EditMeetingRequest, EditPersonalMeetingRequest, ScheduleMeetingRequest
+    from pymeethour.type.EditMeetingType import EditMeeting
+    from pymeethour.type.ScheduleMeetingType import ScheduleMeeting
+
+    for path in ("meeting/schedulemeeting", "meeting/editmeeting", "meeting/editpersonal_meeting"):
+        responses.add(responses.POST, "{}/api/v1.2/{}".format(BASE, path), json={"success": True})
+    edit = dict(MEETING, meeting_id="M1")
+    personal = dict(id=1, meeting_id="M1", meeting_name="Room", meeting_description="d", meeting_password="1")
+    legacy_args = ("Sync", "123456", "10:00", "AM", "25-12-2026", "UTC")
+
+    # Not set: left out (schedule turns them on, edit keeps the saved value).
+    client.schedule_meeting(ScheduleMeetingRequest(**MEETING))
+    client.edit_meeting(EditMeetingRequest(**edit))
+    client.edit_personal_meeting(EditPersonalMeetingRequest(**personal))
+    client.schedule_meeting(ScheduleMeeting(*legacy_args, duration_hr=1, duration_min=0))
+    client.edit_meeting(EditMeeting("M1", duration_hr=1, duration_min=0, meeting_date="25-12-2026",
+                                    meeting_time="10:00", meeting_meridiem="AM", timezone="UTC"))
+    for call in responses.calls:
+        assert not set(SHARE_FIELDS) & set(body(call)), call.request.url
+
+    # Set (0 included): sent as given.
+    responses.calls.reset()
+    off = dict(presentation_mode=0, share_audio=1, share_video=0)
+    client.schedule_meeting(ScheduleMeetingRequest(**MEETING, **off))
+    client.meetings.edit_meeting(edit, **off)
+    client.edit_personal_meeting(EditPersonalMeetingRequest(**personal, **off))
+    client.schedule_meeting(ScheduleMeeting(*legacy_args, duration_hr=1, duration_min=0, **off))
+    client.edit_meeting(EditMeeting("M1", duration_hr=1, duration_min=0, meeting_date="25-12-2026",
+                                    meeting_time="10:00", meeting_meridiem="AM", timezone="UTC", **off))
+    for call in responses.calls:
+        assert {k: body(call)[k] for k in SHARE_FIELDS} == off, call.request.url
+
+
+@responses.activate
+def test_share_options_via_meeting_settings_and_options(client):
+    responses.add(responses.POST, BASE + "/api/v1.2/meeting/schedulemeeting", json={"success": True})
+    client.schedule_meeting(MEETING, meeting_settings={"PRESENTATION_MODE": 0, "SHARE_AUDIO": 1, "SHARE_VIDEO": 0},
+                            options=["PRESENTATION_MODE", "SHARE_AUDIO"])
+    sent = body(responses.calls[0])
+    assert sent["meeting_settings"] == {"PRESENTATION_MODE": 0, "SHARE_AUDIO": 1, "SHARE_VIDEO": 0}
+    assert sent["options"] == ["PRESENTATION_MODE", "SHARE_AUDIO"]
+    assert not set(SHARE_FIELDS) & set(sent)
