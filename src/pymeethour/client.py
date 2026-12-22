@@ -5,11 +5,13 @@ from typing import Any, Dict, Mapping, Optional
 
 import requests
 
+from . import _multipart
 from ._catalogue import ARRAY_FIELDS, ENDPOINTS_BY_NAME, Endpoint
 from ._modules import MODULE_CLASSES, ClientMethods, _Module
 from .errors import MeetHourApiError, MeetHourNetworkError, MeetHourValidationError
 from .models import RequestData
 from .version import __version__
+from .webinar import to_plain
 
 DEFAULT_BASE_URL = "https://api.meethour.io"
 DEFAULT_API_VERSION = "v1.2"
@@ -160,6 +162,10 @@ class MeetHourClient(ClientMethods):
             if missing:
                 raise MeetHourValidationError(name, missing)
 
+        # Nested request models (questions, landing page, price...) become plain data;
+        # file fields are left as they are for the multipart encoder.
+        body = {k: (v if k in endpoint.multipart else to_plain(v)) for k, v in body.items()}
+
         result = self._send(endpoint, body, token=token)
         if name in ("login", "refreshToken") and isinstance(result, dict):
             if result.get("access_token"):
@@ -210,18 +216,25 @@ class MeetHourClient(ClientMethods):
         body: Dict[str, Any],
         token: Optional[str] = None,
         allow_refresh: bool = True,
+        _positions: Optional[Dict[int, int]] = None,
     ) -> Any:
         url = self.build_url(endpoint)
-        kwargs: Dict[str, Any] = {
-            "headers": self._headers(endpoint, token),
-            "timeout": self.timeout,
-        }
-        if endpoint.http.upper() != "GET":
-            kwargs["json"] = body
-        elif body:
-            kwargs["params"] = body
+        headers = self._headers(endpoint, token)
+        kwargs: Dict[str, Any] = {"headers": headers, "timeout": self.timeout}
+        positions: Dict[int, int] = {} if _positions is None else _positions
+        multipart = _multipart.has_file(endpoint.multipart, body)
         try:
-            response = self.session.request(endpoint.http.upper(), url, **kwargs)
+            with _multipart.file_parts(endpoint.multipart if multipart else (), body, positions) as files:
+                if multipart:
+                    # requests sets the multipart Content-Type with its boundary.
+                    del headers["Content-Type"]
+                    kwargs["data"] = _multipart.form_fields(body, skip=endpoint.multipart)
+                    kwargs["files"] = files
+                elif endpoint.http.upper() != "GET":
+                    kwargs["json"] = body
+                elif body:
+                    kwargs["params"] = body
+                response = self.session.request(endpoint.http.upper(), url, **kwargs)
         except requests.RequestException as exc:
             raise MeetHourNetworkError(
                 "{} {} failed: {}".format(endpoint.http, url, exc), cause=exc
@@ -235,13 +248,29 @@ class MeetHourClient(ClientMethods):
             and self._can_refresh()
         ):
             self._request_endpoint("refreshToken", None, {})
-            return self._send(endpoint, body, token=None, allow_refresh=False)
+            return self._send(endpoint, body, token=None, allow_refresh=False, _positions=positions)
 
-        return self._handle_response(response, token_endpoint=endpoint.name in _TOKEN_ENDPOINTS)
+        return self._handle_response(
+            response,
+            token_endpoint=endpoint.name in _TOKEN_ENDPOINTS,
+            text_response=endpoint.response == "text",
+        )
 
     @staticmethod
-    def _handle_response(response: requests.Response, token_endpoint: bool = False) -> Any:
-        text = response.text or ""
+    def _response_text(response: requests.Response) -> str:
+        # requests assumes ISO-8859-1 for text/* without a charset; the API sends UTF-8.
+        if "charset=" in (response.headers.get("Content-Type") or "").lower():
+            return response.text or ""
+        return (response.content or b"").decode("utf-8", errors="replace")
+
+    @classmethod
+    def _handle_response(
+        cls,
+        response: requests.Response,
+        token_endpoint: bool = False,
+        text_response: bool = False,
+    ) -> Any:
+        text = cls._response_text(response)
         data: Any
         if text.strip():
             try:
@@ -253,6 +282,12 @@ class MeetHourClient(ClientMethods):
 
         if response.status_code >= 400:
             raise MeetHourApiError.from_body(response.status_code, data, response.reason or "")
+        if text_response:
+            # CSV and other non-JSON bodies come back as a string; a JSON error body
+            # with "success": false still raises.
+            if isinstance(data, dict) and data.get("success") is False:
+                raise MeetHourApiError.from_body(response.status_code, data, "Request failed")
+            return text
         if isinstance(data, str):
             raise MeetHourApiError(
                 status=response.status_code,

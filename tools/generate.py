@@ -56,7 +56,31 @@ ARRAY_FIELDS = {
 }
 
 
+# Typed fields (types from pymeethour.webinar); everything else is Any.
+_REGISTRATION_TYPES = {
+    "fields": "Optional[RegistrationFields]",
+    "questions": "Optional[List[RegistrationQuestion]]",
+    "highlights": "Optional[List[str]]",
+    "landing": "Optional[LandingPage]",
+}
+FIELD_TYPES = {
+    "scheduleWebinar": {"registration": "Optional[RegistrationSettings]", "notify": "Optional[bool]"},
+    "updateRegistration": dict(_REGISTRATION_TYPES, price="Optional[WebinarPrice]",
+                               reminders="Optional[List[int]]", remove_banner="Optional[bool]"),
+    "uploadRegistrationMedia": {"kind": "str"},
+    "deleteRegistrants": {"registrant_ids": "Optional[List[Any]]"},
+    "importRegistrants": {"registrants": "Optional[List[Dict[str, Any]]]"},
+    "addParticipant": {"name": "str", "role": "str", "notify": "Optional[bool]"},
+    "updateParticipant": {"notify": "Optional[bool]"},
+    "removeParticipant": {"notify": "Optional[bool]"},
+}
+
+
 def field_type(ep, name):
+    if name in ep.get("multipart", ()):
+        return "FileInput" if name in ep["required"] else "Optional[FileInput]"
+    if name in FIELD_TYPES.get(ep["name"], {}):
+        return FIELD_TYPES[ep["name"]][name]
     if name in ARRAY_FIELDS.get(ep["name"], ()):
         return "Union[List[Any], Any]"
     return "Any"
@@ -103,6 +127,18 @@ def docstring(ep, api_version, indent):
         lines.append("")
         lines.extend(req)
         lines.extend(opt)
+    if ep.get("multipart"):
+        lines.append("")
+        lines.append("File field(s) {}: a path, an open binary file, bytes, or a".format(
+            ", ".join("``{}``".format(f) for f in ep["multipart"])))
+        lines.append("``(filename, content[, content_type])`` tuple. With a file the request is")
+        lines.append("sent as multipart/form-data; without one, as JSON.")
+    if ep.get("response") == "text":
+        lines.append("")
+        lines.append("Returns the response body as text (CSV), not decoded JSON.")
+    if ep.get("pending"):
+        lines.append("")
+        lines.append("Available once the Meet Hour server ships {}.".format(ep["pending"]))
     lines.append("")
     lines.append("Pass a dict, a :class:`pymeethour.models.{}Request`, keyword".format(pascal(ep["name"])))
     lines.append("arguments, or any mix; keyword arguments win. Extra keys are sent as-is.")
@@ -126,13 +162,20 @@ def method(ep, api_version, target):
 def gen_catalogue(spec):
     rows = []
     for ep in spec["endpoints"]:
+        extras = ""
+        if ep.get("multipart"):
+            extras += ", multipart={!r}".format(tuple(ep["multipart"]))
+        if ep.get("response", "json") != "json":
+            extras += ", response={!r}".format(ep["response"])
+        if ep.get("pending"):
+            extras += ", pending={!r}".format(ep["pending"])
         rows.append("    Endpoint({name!r}, {module!r}, {http!r}, {path!r}, {versioned!r}, {auth!r},\n"
-                    "             {required!r},\n             {optional!r}),".format(
+                    "             {required!r},\n             {optional!r}{extras}),".format(
                         name=ep["name"], module=ep["module"], http=ep["http"], path=ep["path"],
                         versioned=ep["versioned"], auth=ep["auth"],
-                        required=tuple(ep["required"]), optional=tuple(ep["optional"])))
+                        required=tuple(ep["required"]), optional=tuple(ep["optional"]), extras=extras))
     return HEADER + """
-from typing import Dict, NamedTuple, Tuple
+from typing import Dict, NamedTuple, Optional, Tuple
 
 
 class Endpoint(NamedTuple):
@@ -144,6 +187,9 @@ class Endpoint(NamedTuple):
     auth: bool
     required: Tuple[str, ...]
     optional: Tuple[str, ...]
+    multipart: Tuple[str, ...] = ()  # file fields, sent as multipart/form-data
+    response: str = "json"  # "text": the body is returned as a string (CSV)
+    pending: Optional[str] = None  # server change the endpoint still waits for
 
 
 ENDPOINTS: Tuple[Endpoint, ...] = (
@@ -216,8 +262,21 @@ client fills them in from its own options when they are left out.
 """
 
 import dataclasses
+import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Union
+from typing import IO, Any, Dict, List, Mapping, Optional, Tuple, Union
+
+from .webinar import (
+    LandingPage,
+    RegistrationFields,
+    RegistrationQuestion,
+    RegistrationSettings,
+    WebinarPrice,
+)
+
+# A file for an upload field: a path, an open binary file, bytes, or a
+# (filename, content[, content_type]) tuple.
+FileInput = Union[str, "os.PathLike[str]", bytes, IO[bytes], Tuple[Any, ...]]
 
 
 class RequestModel:
@@ -252,7 +311,7 @@ RequestData = Optional[Union[Mapping[str, Any], RequestModel, Any]]
             lines.append("    {}: {} = None".format(f, field_type(ep, f)))
         lines.append("    extra: Dict[str, Any] = field(default_factory=dict)")
         parts.append("\n".join(lines) + "\n")
-    parts.append("\n\n__all__ = [\n    \"RequestModel\",\n    \"RequestData\",\n")
+    parts.append("\n\n__all__ = [\n    \"RequestModel\",\n    \"RequestData\",\n    \"FileInput\",\n")
     for n in names:
         parts.append("    {!r},\n".format(n))
     parts.append("]\n")
@@ -271,8 +330,9 @@ def gen_readme_table(spec):
         for ep in eps:
             path = ep["path"] if ep["versioned"] else "/" + ep["path"]
             req = ", ".join("`{}`".format(f) for f in ep["required"]) or "—"
-            out.append("| `{}` | {} | `{}`{} | {} |".format(
-                snake(ep["name"]), ep["http"], path, "" if ep["auth"] else " 🔓", req))
+            marks = ("" if ep["auth"] else " 🔓") + (" 📎" if ep.get("multipart") else "") \
+                + (" 📄" if ep.get("response") == "text" else "") + (" ⏳" if ep.get("pending") else "")
+            out.append("| `{}` | {} | `{}`{} | {} |".format(snake(ep["name"]), ep["http"], path, marks, req))
         out.append("")
     return "\n".join(out)
 

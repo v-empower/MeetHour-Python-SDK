@@ -25,7 +25,7 @@ def body(call):
 
 
 def dummy_request(ep):
-    return {f: "x" for f in ep["required"]}
+    return {f: (b"x" if f in ep.get("multipart", []) else "x") for f in ep["required"]}
 
 
 @responses.activate
@@ -38,7 +38,10 @@ def test_every_endpoint_hits_its_url_with_its_method(spec):
         module = getattr(client, ep["module"])
         py = __import__("re").sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", ep["name"]).lower()
         result = getattr(module, py)(dummy_request(ep))
-        assert result["name"] == ep["name"]
+        if ep.get("response") == "text":
+            assert isinstance(result, str) and '"name": "{}"'.format(ep["name"]) in result
+        else:
+            assert result["name"] == ep["name"]
         call = responses.calls[0]
         assert call.request.method == ep["http"]
         if ep["auth"]:

@@ -9,8 +9,21 @@ client fills them in from its own options when they are left out.
 """
 
 import dataclasses
+import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Union
+from typing import IO, Any, Dict, List, Mapping, Optional, Tuple, Union
+
+from .webinar import (
+    LandingPage,
+    RegistrationFields,
+    RegistrationQuestion,
+    RegistrationSettings,
+    WebinarPrice,
+)
+
+# A file for an upload field: a path, an open binary file, bytes, or a
+# (filename, content[, content_type]) tuple.
+FileInput = Union[str, "os.PathLike[str]", bytes, IO[bytes], Tuple[Any, ...]]
 
 
 class RequestModel:
@@ -1081,6 +1094,8 @@ class ScheduleWebinarRequest(RequestModel):
     waitingVideoUrl: Any = None
     breakText: Any = None
     breakVideoUrl: Any = None
+    registration: Optional[RegistrationSettings] = None
+    notify: Optional[bool] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -1148,6 +1163,165 @@ class ListRegistrantsRequest(RequestModel):
 
 
 @dataclass
+class ViewRegistrationRequest(RequestModel):
+    """Body of ``viewRegistration`` (``client.webinars.view_registration``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class UpdateRegistrationRequest(RequestModel):
+    """Body of ``updateRegistration`` (``client.webinars.update_registration``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    mode: Any = None
+    open: Any = None
+    external_url: Any = None
+    capacity: Any = None
+    closes_at: Any = None
+    fields: Optional[RegistrationFields] = None
+    questions: Optional[List[RegistrationQuestion]] = None
+    highlights: Optional[List[str]] = None
+    show_speakers: Any = None
+    show_host: Any = None
+    show_seats_left: Any = None
+    landing: Optional[LandingPage] = None
+    price: Optional[WebinarPrice] = None
+    reminders: Optional[List[int]] = None
+    remove_banner: Optional[bool] = None
+    banner: Optional[FileInput] = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class UploadRegistrationMediaRequest(RequestModel):
+    """Body of ``uploadRegistrationMedia`` (``client.webinars.upload_registration_media``)."""
+
+    kind: str
+    file: FileInput
+    room: Any = None
+    meeting_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ViewRegistrantRequest(RequestModel):
+    """Body of ``viewRegistrant`` (``client.webinars.view_registrant``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    registrant_id: Any = None
+    email: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class DeleteRegistrantsRequest(RequestModel):
+    """Body of ``deleteRegistrants`` (``client.webinars.delete_registrants``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    registrant_id: Any = None
+    email: Any = None
+    registrant_ids: Optional[List[Any]] = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ResendRegistrantEmailRequest(RequestModel):
+    """Body of ``resendRegistrantEmail`` (``client.webinars.resend_registrant_email``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    registrant_id: Any = None
+    email: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ImportRegistrantsRequest(RequestModel):
+    """Body of ``importRegistrants`` (``client.webinars.import_registrants``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    registrants: Optional[List[Dict[str, Any]]] = None
+    contact_group_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ExportRegistrantsRequest(RequestModel):
+    """Body of ``exportRegistrants`` (``client.webinars.export_registrants``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ListWebinarPaymentsRequest(RequestModel):
+    """Body of ``listWebinarPayments`` (``client.webinars.list_webinar_payments``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ListParticipantsRequest(RequestModel):
+    """Body of ``listParticipants`` (``client.webinars.list_participants``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class AddParticipantRequest(RequestModel):
+    """Body of ``addParticipant`` (``client.webinars.add_participant``)."""
+
+    name: str
+    role: str
+    room: Any = None
+    meeting_id: Any = None
+    email: Any = None
+    initial_destination: Any = None
+    id: Any = None
+    notify: Optional[bool] = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class UpdateParticipantRequest(RequestModel):
+    """Body of ``updateParticipant`` (``client.webinars.update_participant``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    participant_id: Any = None
+    email: Any = None
+    role: Any = None
+    initial_destination: Any = None
+    name: Any = None
+    notify: Optional[bool] = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class RemoveParticipantRequest(RequestModel):
+    """Body of ``removeParticipant`` (``client.webinars.remove_participant``)."""
+
+    room: Any = None
+    meeting_id: Any = None
+    participant_id: Any = None
+    email: Any = None
+    notify: Optional[bool] = None
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class MeetingAnalyticsV13Request(RequestModel):
     """Body of ``meetingAnalyticsV13`` (``client.analytics.meeting_analytics_v13``)."""
 
@@ -1159,6 +1333,7 @@ class MeetingAnalyticsV13Request(RequestModel):
 __all__ = [
     "RequestModel",
     "RequestData",
+    "FileInput",
     "LoginRequest",
     "RefreshTokenRequest",
     "GenerateJwtRequest",
@@ -1259,5 +1434,18 @@ __all__ = [
     "WebinarTokenRequest",
     "CreateRegistrantRequest",
     "ListRegistrantsRequest",
+    "ViewRegistrationRequest",
+    "UpdateRegistrationRequest",
+    "UploadRegistrationMediaRequest",
+    "ViewRegistrantRequest",
+    "DeleteRegistrantsRequest",
+    "ResendRegistrantEmailRequest",
+    "ImportRegistrantsRequest",
+    "ExportRegistrantsRequest",
+    "ListWebinarPaymentsRequest",
+    "ListParticipantsRequest",
+    "AddParticipantRequest",
+    "UpdateParticipantRequest",
+    "RemoveParticipantRequest",
     "MeetingAnalyticsV13Request",
 ]

@@ -13,7 +13,7 @@ Quick start::
     )
 """
 
-from . import models
+from . import models, webinar
 from ._catalogue import ENDPOINTS, ENDPOINTS_BY_NAME, Endpoint
 from .client import DEFAULT_API_VERSION, DEFAULT_BASE_URL, DEFAULT_TIMEOUT, MeetHourClient
 from .errors import (
@@ -46,5 +46,6 @@ __all__ = [
     "parse_event",
     "verify_signature",
     "models",
+    "webinar",
     "__version__",
 ]

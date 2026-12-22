@@ -1252,7 +1252,7 @@ class WebinarsModule(_Module):
             ``passcode``, ``timezone``, ``options``, ``people``, ``setup``,
             ``visitorsToggleMode``, ``videoSource``, ``videoUrl``, ``videoSecureId``,
             ``durationSec``, ``loop``, ``waitingText``, ``waitingVideoUrl``,
-            ``breakText``, ``breakVideoUrl``
+            ``breakText``, ``breakVideoUrl``, ``registration``, ``notify``
 
         Pass a dict, a :class:`pymeethour.models.ScheduleWebinarRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1332,6 +1332,188 @@ class WebinarsModule(_Module):
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._client._request_endpoint("listRegistrants", request, fields)
+
+    def view_registration(self, request: RequestData = None, **fields: Any) -> Any:
+        """View registration.
+
+        ``POST /api/v1.2/webinar/registration/view``
+
+        Optional: ``room``, ``meeting_id``
+
+        Pass a dict, a :class:`pymeethour.models.ViewRegistrationRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("viewRegistration", request, fields)
+
+    def update_registration(self, request: RequestData = None, **fields: Any) -> Any:
+        """Update registration.
+
+        ``POST /api/v1.2/webinar/registration/update``
+
+        Optional: ``room``, ``meeting_id``, ``mode``, ``open``, ``external_url``,
+            ``capacity``, ``closes_at``, ``fields``, ``questions``, ``highlights``,
+            ``show_speakers``, ``show_host``, ``show_seats_left``, ``landing``,
+            ``price``, ``reminders``, ``remove_banner``, ``banner``
+
+        File field(s) ``banner``: a path, an open binary file, bytes, or a
+        ``(filename, content[, content_type])`` tuple. With a file the request is
+        sent as multipart/form-data; without one, as JSON.
+
+        Pass a dict, a :class:`pymeethour.models.UpdateRegistrationRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("updateRegistration", request, fields)
+
+    def upload_registration_media(self, request: RequestData = None, **fields: Any) -> Any:
+        """Upload registration media.
+
+        ``POST /api/v1.2/webinar/registration/media``
+
+        Required: ``kind``, ``file``
+        Optional: ``room``, ``meeting_id``
+
+        File field(s) ``file``: a path, an open binary file, bytes, or a
+        ``(filename, content[, content_type])`` tuple. With a file the request is
+        sent as multipart/form-data; without one, as JSON.
+
+        Pass a dict, a :class:`pymeethour.models.UploadRegistrationMediaRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("uploadRegistrationMedia", request, fields)
+
+    def view_registrant(self, request: RequestData = None, **fields: Any) -> Any:
+        """View registrant.
+
+        ``POST /api/v1.2/webinar/registrants/view``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``
+
+        Pass a dict, a :class:`pymeethour.models.ViewRegistrantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("viewRegistrant", request, fields)
+
+    def delete_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Delete registrants.
+
+        ``POST /api/v1.2/webinar/registrants/delete``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``,
+            ``registrant_ids``
+
+        Pass a dict, a :class:`pymeethour.models.DeleteRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("deleteRegistrants", request, fields)
+
+    def resend_registrant_email(self, request: RequestData = None, **fields: Any) -> Any:
+        """Resend registrant email.
+
+        ``POST /api/v1.2/webinar/registrants/resend``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``
+
+        Pass a dict, a :class:`pymeethour.models.ResendRegistrantEmailRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("resendRegistrantEmail", request, fields)
+
+    def import_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Import registrants.
+
+        ``POST /api/v1.2/webinar/registrants/import``
+
+        Optional: ``room``, ``meeting_id``, ``registrants``, ``contact_group_id``
+
+        Pass a dict, a :class:`pymeethour.models.ImportRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("importRegistrants", request, fields)
+
+    def export_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Export registrants.
+
+        ``POST /api/v1.2/webinar/registrants/export``
+
+        Optional: ``room``, ``meeting_id``
+
+        Returns the response body as text (CSV), not decoded JSON.
+
+        Pass a dict, a :class:`pymeethour.models.ExportRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("exportRegistrants", request, fields)
+
+    def list_webinar_payments(self, request: RequestData = None, **fields: Any) -> Any:
+        """List webinar payments.
+
+        ``POST /api/v1.2/webinar/payments/list``
+
+        Optional: ``room``, ``meeting_id``
+
+        Pass a dict, a :class:`pymeethour.models.ListWebinarPaymentsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("listWebinarPayments", request, fields)
+
+    def list_participants(self, request: RequestData = None, **fields: Any) -> Any:
+        """List participants.
+
+        ``POST /api/v1.2/webinar/participants/list``
+
+        Optional: ``room``, ``meeting_id``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.ListParticipantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("listParticipants", request, fields)
+
+    def add_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Add participant.
+
+        ``POST /api/v1.2/webinar/participants/add``
+
+        Required: ``name``, ``role``
+        Optional: ``room``, ``meeting_id``, ``email``, ``initial_destination``, ``id``,
+            ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.AddParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("addParticipant", request, fields)
+
+    def update_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Update participant.
+
+        ``POST /api/v1.2/webinar/participants/update``
+
+        Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``role``,
+            ``initial_destination``, ``name``, ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.UpdateParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("updateParticipant", request, fields)
+
+    def remove_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Remove participant.
+
+        ``POST /api/v1.2/webinar/participants/remove``
+
+        Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.RemoveParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("removeParticipant", request, fields)
 
 
 MODULE_CLASSES: Dict[str, Any] = {
@@ -2595,7 +2777,7 @@ class ClientMethods:
             ``passcode``, ``timezone``, ``options``, ``people``, ``setup``,
             ``visitorsToggleMode``, ``videoSource``, ``videoUrl``, ``videoSecureId``,
             ``durationSec``, ``loop``, ``waitingText``, ``waitingVideoUrl``,
-            ``breakText``, ``breakVideoUrl``
+            ``breakText``, ``breakVideoUrl``, ``registration``, ``notify``
 
         Pass a dict, a :class:`pymeethour.models.ScheduleWebinarRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -2675,6 +2857,188 @@ class ClientMethods:
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._request_endpoint("listRegistrants", request, fields)
+
+    def view_registration(self, request: RequestData = None, **fields: Any) -> Any:
+        """View registration.
+
+        ``POST /api/v1.2/webinar/registration/view``
+
+        Optional: ``room``, ``meeting_id``
+
+        Pass a dict, a :class:`pymeethour.models.ViewRegistrationRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("viewRegistration", request, fields)
+
+    def update_registration(self, request: RequestData = None, **fields: Any) -> Any:
+        """Update registration.
+
+        ``POST /api/v1.2/webinar/registration/update``
+
+        Optional: ``room``, ``meeting_id``, ``mode``, ``open``, ``external_url``,
+            ``capacity``, ``closes_at``, ``fields``, ``questions``, ``highlights``,
+            ``show_speakers``, ``show_host``, ``show_seats_left``, ``landing``,
+            ``price``, ``reminders``, ``remove_banner``, ``banner``
+
+        File field(s) ``banner``: a path, an open binary file, bytes, or a
+        ``(filename, content[, content_type])`` tuple. With a file the request is
+        sent as multipart/form-data; without one, as JSON.
+
+        Pass a dict, a :class:`pymeethour.models.UpdateRegistrationRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("updateRegistration", request, fields)
+
+    def upload_registration_media(self, request: RequestData = None, **fields: Any) -> Any:
+        """Upload registration media.
+
+        ``POST /api/v1.2/webinar/registration/media``
+
+        Required: ``kind``, ``file``
+        Optional: ``room``, ``meeting_id``
+
+        File field(s) ``file``: a path, an open binary file, bytes, or a
+        ``(filename, content[, content_type])`` tuple. With a file the request is
+        sent as multipart/form-data; without one, as JSON.
+
+        Pass a dict, a :class:`pymeethour.models.UploadRegistrationMediaRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("uploadRegistrationMedia", request, fields)
+
+    def view_registrant(self, request: RequestData = None, **fields: Any) -> Any:
+        """View registrant.
+
+        ``POST /api/v1.2/webinar/registrants/view``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``
+
+        Pass a dict, a :class:`pymeethour.models.ViewRegistrantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("viewRegistrant", request, fields)
+
+    def delete_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Delete registrants.
+
+        ``POST /api/v1.2/webinar/registrants/delete``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``,
+            ``registrant_ids``
+
+        Pass a dict, a :class:`pymeethour.models.DeleteRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("deleteRegistrants", request, fields)
+
+    def resend_registrant_email(self, request: RequestData = None, **fields: Any) -> Any:
+        """Resend registrant email.
+
+        ``POST /api/v1.2/webinar/registrants/resend``
+
+        Optional: ``room``, ``meeting_id``, ``registrant_id``, ``email``
+
+        Pass a dict, a :class:`pymeethour.models.ResendRegistrantEmailRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("resendRegistrantEmail", request, fields)
+
+    def import_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Import registrants.
+
+        ``POST /api/v1.2/webinar/registrants/import``
+
+        Optional: ``room``, ``meeting_id``, ``registrants``, ``contact_group_id``
+
+        Pass a dict, a :class:`pymeethour.models.ImportRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("importRegistrants", request, fields)
+
+    def export_registrants(self, request: RequestData = None, **fields: Any) -> Any:
+        """Export registrants.
+
+        ``POST /api/v1.2/webinar/registrants/export``
+
+        Optional: ``room``, ``meeting_id``
+
+        Returns the response body as text (CSV), not decoded JSON.
+
+        Pass a dict, a :class:`pymeethour.models.ExportRegistrantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("exportRegistrants", request, fields)
+
+    def list_webinar_payments(self, request: RequestData = None, **fields: Any) -> Any:
+        """List webinar payments.
+
+        ``POST /api/v1.2/webinar/payments/list``
+
+        Optional: ``room``, ``meeting_id``
+
+        Pass a dict, a :class:`pymeethour.models.ListWebinarPaymentsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("listWebinarPayments", request, fields)
+
+    def list_participants(self, request: RequestData = None, **fields: Any) -> Any:
+        """List participants.
+
+        ``POST /api/v1.2/webinar/participants/list``
+
+        Optional: ``room``, ``meeting_id``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.ListParticipantsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("listParticipants", request, fields)
+
+    def add_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Add participant.
+
+        ``POST /api/v1.2/webinar/participants/add``
+
+        Required: ``name``, ``role``
+        Optional: ``room``, ``meeting_id``, ``email``, ``initial_destination``, ``id``,
+            ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.AddParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("addParticipant", request, fields)
+
+    def update_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Update participant.
+
+        ``POST /api/v1.2/webinar/participants/update``
+
+        Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``role``,
+            ``initial_destination``, ``name``, ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.UpdateParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("updateParticipant", request, fields)
+
+    def remove_participant(self, request: RequestData = None, **fields: Any) -> Any:
+        """Remove participant.
+
+        ``POST /api/v1.2/webinar/participants/remove``
+
+        Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``notify``
+
+        Available once the Meet Hour server ships portal PR #1581.
+
+        Pass a dict, a :class:`pymeethour.models.RemoveParticipantRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._request_endpoint("removeParticipant", request, fields)
 
     def meeting_analytics_v13(self, request: RequestData = None, **fields: Any) -> Any:
         """Meeting analytics v13.

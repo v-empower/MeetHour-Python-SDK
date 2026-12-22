@@ -133,6 +133,38 @@ client.meetings.edit_meeting(meeting_id="MHR123", ..., share_video=1)
 
 They need the Meet Hour server release that adds them; an older server ignores them. The 1.0.x `ScheduleMeeting` and `EditMeeting` types accept them too.
 
+### Webinar registration, registrants and participants
+
+Every webinar method takes `room` or `meeting_id`. Registration settings have typed helpers in `pymeethour.webinar`: `RegistrationSettings`, `RegistrationFields`, `RegistrationQuestion`, `LandingPage` (with `AgendaItem`, `Speaker`, `LandingHost`, `FaqItem`) and `WebinarPrice`. Plain dicts work too. Only the fields you set are sent, so updates are partial.
+
+```python
+from pymeethour.webinar import RegistrationQuestion, RegistrationSettings, WebinarPrice
+
+webinar = client.webinars.schedule_webinar(
+    startAt="2026-12-30T15:00:00Z", endAt="2026-12-30T16:00:00Z", title="Launch",
+    registration=RegistrationSettings(mode="page", capacity=200,
+                                      questions=[RegistrationQuestion("Company")]),
+    notify=False,  # default: no invitations sent
+)
+room = webinar["room"]
+
+client.webinars.update_registration(
+    room=room,
+    price=WebinarPrice(amount=19.99, currency="usd"),  # major units; price=None removes it
+    reminders=[1440, 60],                              # minutes before the start
+    banner="banner.png",                               # path, open file, bytes or (name, bytes)
+)
+photo = client.webinars.upload_registration_media(room=room, kind="photo", file="speaker.jpg")["url"]
+
+client.webinars.import_registrants(room=room, registrants=[{"email": "a@example.com", "first_name": "Ana"}])
+csv_text = client.webinars.export_registrants(room=room)   # a str, not JSON
+payments = client.webinars.list_webinar_payments(room=room)["payments"]
+```
+
+**Uploads:** when a file field (`banner`, `file`) is set, the request is sent as `multipart/form-data`. The other fields go as form fields, nested ones in bracket notation (`questions[0][label]`), with booleans as `1`/`0`. Without a file the request is JSON. API errors raise `MeetHourApiError` either way, and also on the CSV export.
+
+**Participants:** `list_participants`, `add_participant` (`name` and `role` required; role is `moderator`, `panelist`, `presenter`, `participant` or `visitor`), `update_participant` and `remove_participant` are in the SDK now. They work once the Meet Hour server ships portal PR #1581; until then the server answers them with an error.
+
 ### Webhooks ([Documentation](https://docs.v-empower.com/docs/MeetHour-API/l1w139chzqcpp-meethour-webhooks))
 
 Meet Hour signs every delivery with an HMAC-SHA256 hex digest of the raw body, keyed with your signing secret (https://portal.meethour.io/customer/webhooksettings), in the `X-Signature` header.
@@ -201,7 +233,7 @@ What changed:
 
 ### API End Points Supported
 
-All 101 public v1.2 endpoints (plus the v1.3 meeting analytics endpoint). The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
+All 114 public endpoints in the catalogue (`oauth/token` and one v1.3 analytics endpoint included). The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed · 📎 = takes a file upload · 📄 = returns text (CSV) · ⏳ = available once the Meet Hour server ships portal PR #1581. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
 
 <!-- methods:start -->
 #### `client.auth`
@@ -364,6 +396,19 @@ All 101 public v1.2 endpoints (plus the v1.3 meeting analytics endpoint). The li
 | `webinar_token` | POST | `webinar/token` | `room` |
 | `create_registrant` | POST | `webinar/registrants/create` | `room`, `email`, `first_name` |
 | `list_registrants` | POST | `webinar/registrants/list` | `room` |
+| `view_registration` | POST | `webinar/registration/view` | — |
+| `update_registration` | POST | `webinar/registration/update` 📎 | — |
+| `upload_registration_media` | POST | `webinar/registration/media` 📎 | `kind`, `file` |
+| `view_registrant` | POST | `webinar/registrants/view` | — |
+| `delete_registrants` | POST | `webinar/registrants/delete` | — |
+| `resend_registrant_email` | POST | `webinar/registrants/resend` | — |
+| `import_registrants` | POST | `webinar/registrants/import` | — |
+| `export_registrants` | POST | `webinar/registrants/export` 📄 | — |
+| `list_webinar_payments` | POST | `webinar/payments/list` | — |
+| `list_participants` | POST | `webinar/participants/list` ⏳ | — |
+| `add_participant` | POST | `webinar/participants/add` ⏳ | `name`, `role` |
+| `update_participant` | POST | `webinar/participants/update` ⏳ | — |
+| `remove_participant` | POST | `webinar/participants/remove` ⏳ | — |
 <!-- methods:end -->
 
 ### Running the tests
