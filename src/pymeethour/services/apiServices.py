@@ -3,7 +3,14 @@ class MHApiService:
     BASE_URL = 'https://api.meethour.io'
     API_VERSION = 'v1.2'
 
-    def __init__(self):
+    # Seconds to wait for the connection and for the response. Pass timeout= to MHApiService() to change it.
+    DEFAULT_TIMEOUT = 30
+
+    def __init__(self, timeout=DEFAULT_TIMEOUT):
+        """
+        :param timeout: seconds to wait (a number, or a (connect, read) tuple, as in requests). None waits forever.
+        """
+        self.timeout = timeout
         self.http_client = requests.Session()
         self.http_client.headers.update({'Content-Type': 'application/json'})
 
@@ -72,7 +79,7 @@ class MHApiService:
             path_param
         )
         try:
-            response = requests.post(constructed_url, json=body, headers=self.get_headers(token))
+            response = self.http_client.post(constructed_url, json=body, headers=self.get_headers(token), timeout=self.timeout)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as error:

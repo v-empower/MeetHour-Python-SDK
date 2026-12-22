@@ -98,6 +98,8 @@ class ScheduleMeeting:
                  scheduleMeeting.update({"hostusers": self.hostusers})
         if(self.is_recurring != None):
                  scheduleMeeting.update({"is_recurring": self.is_recurring})
+        if(self.meeting_agenda != None):
+                 scheduleMeeting.update({"meeting_agenda": self.meeting_agenda})
         if(self.meeting_topic != None):
                  scheduleMeeting.update({"meeting_topic": self.meeting_topic})
         if(self.monthlyBy != None):
