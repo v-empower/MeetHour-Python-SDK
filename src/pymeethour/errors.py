@@ -67,7 +67,7 @@ class MeetHourApiError(MeetHourError):
         code = None
         errors = None
         if isinstance(body, dict):
-            for key in ("message", "error_description", "error"):
+            for key in ("error_description", "message", "error"):
                 value = body.get(key)
                 if isinstance(value, str) and value:
                     message = value

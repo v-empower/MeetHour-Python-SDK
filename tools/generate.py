@@ -47,6 +47,20 @@ CLIENT_FILLED = {
     "forgotPassword": ("client_id", "client_secret"),
 }
 
+# Fields the API takes as arrays. The client wraps a single value in a list.
+ARRAY_FIELDS = {
+    "scheduleMeeting": ("weeklyWeekDays",),
+    "editMeeting": ("weeklyWeekDays",),
+    "addContactsToGroup": ("contact_id",),
+    "removeContactsFromGroup": ("contact_id",),
+}
+
+
+def field_type(ep, name):
+    if name in ARRAY_FIELDS.get(ep["name"], ()):
+        return "Union[List[Any], Any]"
+    return "Any"
+
 
 def snake(name):
     s = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name)
@@ -137,7 +151,10 @@ ENDPOINTS: Tuple[Endpoint, ...] = (
 )
 
 ENDPOINTS_BY_NAME: Dict[str, Endpoint] = {{e.name: e for e in ENDPOINTS}}
-""".format(rows="\n".join(rows))
+
+# Fields sent as JSON arrays; a single value is wrapped in a list.
+ARRAY_FIELDS: Dict[str, Tuple[str, ...]] = {array_fields}
+""".format(rows="\n".join(rows), array_fields=repr(ARRAY_FIELDS))
 
 
 def gen_modules(spec):
@@ -200,7 +217,7 @@ client fills them in from its own options when they are left out.
 
 import dataclasses
 from dataclasses import dataclass, field
-from typing import Any, Dict, Mapping, Optional, Union
+from typing import Any, Dict, List, Mapping, Optional, Union
 
 
 class RequestModel:
@@ -230,9 +247,9 @@ RequestData = Optional[Union[Mapping[str, Any], RequestModel, Any]]
         filled = CLIENT_FILLED.get(ep["name"], ())
         for f in ep["required"]:
             if f not in filled:
-                lines.append("    {}: Any".format(f))
+                lines.append("    {}: {}".format(f, field_type(ep, f)))
         for f in [f for f in ep["required"] if f in filled] + ep["optional"]:
-            lines.append("    {}: Any = None".format(f))
+            lines.append("    {}: {} = None".format(f, field_type(ep, f)))
         lines.append("    extra: Dict[str, Any] = field(default_factory=dict)")
         parts.append("\n".join(lines) + "\n")
     parts.append("\n\n__all__ = [\n    \"RequestModel\",\n    \"RequestData\",\n")

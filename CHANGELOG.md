@@ -24,6 +24,9 @@
 
 ### Fixed
 - Forgot password posts to `/api/v1.2/forgotpassword`.
+- `get_timezones` and `get_countries` send the bearer token; the API answers 401 without it.
+- `login` and `refresh_token` raise `MeetHourApiError` when the response has no `access_token`. Wrong credentials come back as HTTP 200 with `{"error": "invalid_grant", ...}`. The error keeps the status as received and takes its message from `error_description`, `message` or `error`.
+- `add_contacts_to_group` / `remove_contacts_from_group` send `contact_id` as an array; a single ID is wrapped in a list.
 
 ### Removed
 - Committed `.DS_Store` files (now ignored).

@@ -499,7 +499,7 @@ class UtilityModule(_Module):
     def get_countries(self, request: RequestData = None, **fields: Any) -> Any:
         """Get countries.
 
-        ``POST /api/v1.2/getCountrylist`` (no access token needed)
+        ``POST /api/v1.2/getCountrylist``
 
         Pass a dict, a :class:`pymeethour.models.GetCountriesRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -509,7 +509,7 @@ class UtilityModule(_Module):
     def get_timezones(self, request: RequestData = None, **fields: Any) -> Any:
         """Get timezones.
 
-        ``POST /api/v1.2/getTimezone`` (no access token needed)
+        ``POST /api/v1.2/getTimezone``
 
         Pass a dict, a :class:`pymeethour.models.GetTimezonesRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1489,7 +1489,7 @@ class ClientMethods:
     def get_countries(self, request: RequestData = None, **fields: Any) -> Any:
         """Get countries.
 
-        ``POST /api/v1.2/getCountrylist`` (no access token needed)
+        ``POST /api/v1.2/getCountrylist``
 
         Pass a dict, a :class:`pymeethour.models.GetCountriesRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1499,7 +1499,7 @@ class ClientMethods:
     def get_timezones(self, request: RequestData = None, **fields: Any) -> Any:
         """Get timezones.
 
-        ``POST /api/v1.2/getTimezone`` (no access token needed)
+        ``POST /api/v1.2/getTimezone``
 
         Pass a dict, a :class:`pymeethour.models.GetTimezonesRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.

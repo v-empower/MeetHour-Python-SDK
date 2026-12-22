@@ -97,7 +97,7 @@
    "path_params": [],
    "required": [],
    "optional": [],
-   "auth": false
+   "auth": true
   },
   {
    "module": "utility",
@@ -108,7 +108,7 @@
    "path_params": [],
    "required": [],
    "optional": [],
-   "auth": false
+   "auth": true
   },
   {
    "module": "account",

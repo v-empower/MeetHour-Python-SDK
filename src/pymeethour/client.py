@@ -5,7 +5,7 @@ from typing import Any, Dict, Mapping, Optional
 
 import requests
 
-from ._catalogue import ENDPOINTS_BY_NAME, Endpoint
+from ._catalogue import ARRAY_FIELDS, ENDPOINTS_BY_NAME, Endpoint
 from ._modules import MODULE_CLASSES, ClientMethods, _Module
 from .errors import MeetHourApiError, MeetHourNetworkError, MeetHourValidationError
 from .models import RequestData
@@ -14,6 +14,9 @@ from .version import __version__
 DEFAULT_BASE_URL = "https://api.meethour.io"
 DEFAULT_API_VERSION = "v1.2"
 DEFAULT_TIMEOUT = 30.0
+
+# Endpoints that must answer with an access_token.
+_TOKEN_ENDPOINTS = ("login", "refreshToken")
 
 
 def _to_dict(request: RequestData) -> Dict[str, Any]:
@@ -150,7 +153,7 @@ class MeetHourClient(ClientMethods):
         body = _to_dict(request)
         body.update(fields)
         self._apply_defaults(endpoint, body)
-        self._normalise(body)
+        self._normalise(endpoint, body)
 
         if validate:
             missing = [f for f in endpoint.required if body.get(f) is None]
@@ -179,11 +182,13 @@ class MeetHourClient(ClientMethods):
                 body["refresh_token"] = self._refresh_token
 
     @staticmethod
-    def _normalise(body: Dict[str, Any]) -> None:
-        # The API expects weeklyWeekDays as an array; accept a single day too.
-        days = body.get("weeklyWeekDays")
-        if days is not None and not isinstance(days, (list, tuple)):
-            body["weeklyWeekDays"] = [days]
+    def _normalise(endpoint: Endpoint, body: Dict[str, Any]) -> None:
+        # Fields the API takes as arrays (weeklyWeekDays, contact_id on the
+        # group calls); accept a single value too.
+        for name in ARRAY_FIELDS.get(endpoint.name, ()):
+            value = body.get(name)
+            if value is not None and not isinstance(value, (list, tuple)):
+                body[name] = [value]
 
     def _headers(self, endpoint: Endpoint, token: Optional[str]) -> Dict[str, str]:
         headers = {
@@ -232,10 +237,10 @@ class MeetHourClient(ClientMethods):
             self._request_endpoint("refreshToken", None, {})
             return self._send(endpoint, body, token=None, allow_refresh=False)
 
-        return self._handle_response(response)
+        return self._handle_response(response, token_endpoint=endpoint.name in _TOKEN_ENDPOINTS)
 
     @staticmethod
-    def _handle_response(response: requests.Response) -> Any:
+    def _handle_response(response: requests.Response, token_endpoint: bool = False) -> Any:
         text = response.text or ""
         data: Any
         if text.strip():
@@ -256,6 +261,9 @@ class MeetHourClient(ClientMethods):
             )
         if isinstance(data, dict) and data.get("success") is False:
             raise MeetHourApiError.from_body(response.status_code, data, "Request failed")
+        if token_endpoint and not (isinstance(data, dict) and data.get("access_token")):
+            # oauth/token answers wrong credentials with HTTP 200 and {"error": ...}.
+            raise MeetHourApiError.from_body(response.status_code, data, "No access_token in the response")
         return data
 
 

@@ -30,10 +30,10 @@ ENDPOINTS: Tuple[Endpoint, ...] = (
     Endpoint('getUserDetailsFromToken', 'account', 'GET', 'userdetails', True, True,
              (),
              ()),
-    Endpoint('getCountries', 'utility', 'POST', 'getCountrylist', True, False,
+    Endpoint('getCountries', 'utility', 'POST', 'getCountrylist', True, True,
              (),
              ()),
-    Endpoint('getTimezones', 'utility', 'POST', 'getTimezone', True, False,
+    Endpoint('getTimezones', 'utility', 'POST', 'getTimezone', True, True,
              (),
              ()),
     Endpoint('getDashboard', 'account', 'POST', 'customer/dashboard', True, True,
@@ -321,3 +321,6 @@ ENDPOINTS: Tuple[Endpoint, ...] = (
 )
 
 ENDPOINTS_BY_NAME: Dict[str, Endpoint] = {e.name: e for e in ENDPOINTS}
+
+# Fields sent as JSON arrays; a single value is wrapped in a list.
+ARRAY_FIELDS: Dict[str, Tuple[str, ...]] = {'scheduleMeeting': ('weeklyWeekDays',), 'editMeeting': ('weeklyWeekDays',), 'addContactsToGroup': ('contact_id',), 'removeContactsFromGroup': ('contact_id',)}

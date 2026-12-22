@@ -103,7 +103,7 @@ All state is per instance, so several clients (different hosts, accounts or toke
 | Exception | When |
 | --- | --- |
 | `MeetHourValidationError` (a `ValueError`) | Required fields are missing; raised before anything is sent. `err.missing` lists them. |
-| `MeetHourApiError` | HTTP status ≥ 400, or HTTP 200 with `"success": false`. Has `status`, `code`, `message`, `errors`, `body`. |
+| `MeetHourApiError` | HTTP status ≥ 400; HTTP 200 with `"success": false`; or a `login` / `refresh_token` response with no `access_token` (wrong credentials come back as HTTP 200 with `"error": "invalid_grant"`). Has `status`, `code`, `message`, `errors`, `body`. |
 | `MeetHourNetworkError` | The request could not be made (DNS, connection, timeout, TLS). `err.cause` is the original exception. |
 
 All three derive from `MeetHourError`.
@@ -258,8 +258,8 @@ All 101 public v1.2 endpoints (plus the v1.3 meeting analytics endpoint). The li
 
 | Method | HTTP | Path | Required fields |
 | --- | --- | --- | --- |
-| `get_countries` | POST | `getCountrylist` 🔓 | — |
-| `get_timezones` | POST | `getTimezone` 🔓 | — |
+| `get_countries` | POST | `getCountrylist` | — |
+| `get_timezones` | POST | `getTimezone` | — |
 
 #### `client.contacts`
 

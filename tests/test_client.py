@@ -34,7 +34,7 @@ def test_every_endpoint_hits_its_url_with_its_method(spec):
     for ep in spec["endpoints"]:
         url = "{}/api/v1.2/{}".format(BASE, ep["path"]) if ep["versioned"] else "{}/{}".format(BASE, ep["path"])
         responses.reset()
-        responses.add(ep["http"], url, json={"success": True, "name": ep["name"]})
+        responses.add(ep["http"], url, json={"success": True, "name": ep["name"], "access_token": "tok"})
         module = getattr(client, ep["module"])
         py = __import__("re").sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", ep["name"]).lower()
         result = getattr(module, py)(dummy_request(ep))
@@ -343,3 +343,48 @@ def test_share_options_via_meeting_settings_and_options(client):
     assert sent["meeting_settings"] == {"PRESENTATION_MODE": 0, "SHARE_AUDIO": 1, "SHARE_VIDEO": 0}
     assert sent["options"] == ["PRESENTATION_MODE", "SHARE_AUDIO"]
     assert not set(SHARE_FIELDS) & set(sent)
+
+
+@responses.activate
+def test_timezones_and_countries_send_the_bearer_token(client):
+    responses.add(responses.POST, BASE + "/api/v1.2/getTimezone", json={"success": True})
+    responses.add(responses.POST, BASE + "/api/v1.2/getCountrylist", json={"success": True})
+    client.utility.get_timezones()
+    client.utility.get_countries()
+    assert [c.request.headers.get("Authorization") for c in responses.calls] == ["Bearer tok"] * 2
+
+
+@pytest.mark.parametrize("status,payload,message", [
+    (200, {"error": "invalid_grant", "error_description": "The user credentials were incorrect.",
+           "message": "The user credentials were incorrect."}, "The user credentials were incorrect."),
+    (200, {"error": "invalid_request"}, "invalid_request"),
+    (200, {"success": True}, "No access_token in the response"),
+    (400, {"error": "invalid_grant", "error_description": "Bad refresh token"}, "Bad refresh token"),
+])
+@responses.activate
+def test_token_responses_without_access_token_raise(status, payload, message):
+    client = MeetHourClient(client_id="cid", client_secret="sec", refresh_token="R0")
+    responses.add(responses.POST, BASE + "/oauth/token", status=status, json=payload)
+    for call in (lambda: client.login(username="u", password="wrong"), client.refresh_token):
+        with pytest.raises(MeetHourApiError) as err:
+            call()
+        assert (err.value.status, err.value.message, err.value.body) == (status, message, payload)
+    assert client.access_token is None and client.stored_refresh_token == "R0"
+
+
+@responses.activate
+def test_group_contact_ids_are_sent_as_a_list(client):
+    from pymeethour.models import AddContactsToGroupRequest, RemoveContactsFromGroupRequest
+
+    responses.add(responses.POST, BASE + "/api/v1.2/customer/addmultiplecontactstogroup", json={"success": True})
+    responses.add(responses.POST, BASE + "/api/v1.2/customer/removemultiplecontactsfromgroup", json={"success": True})
+    client.contacts.add_contacts_to_group(group_id=9, contact_id=[1, 2])
+    client.contacts.add_contacts_to_group(group_id=9, contact_id=3)
+    client.add_contacts_to_group(AddContactsToGroupRequest(contact_id=4, group_id=9))
+    client.remove_contacts_from_group(RemoveContactsFromGroupRequest(contact_id=[5, 6], group_id=9))
+    client.contacts.remove_contacts_from_group(group_id=9, contact_id=7)
+    assert [body(c)["contact_id"] for c in responses.calls] == [[1, 2], [3], [4], [5, 6], [7]]
+    # The single-contact endpoint keeps a scalar id.
+    responses.add(responses.POST, BASE + "/api/v1.2/customer/addcontacttogroup", json={"success": True})
+    client.add_contact_to_group(group_id=9, contact_id=8)
+    assert body(responses.calls[-1])["contact_id"] == 8

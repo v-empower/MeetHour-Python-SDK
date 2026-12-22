@@ -10,7 +10,7 @@ client fills them in from its own options when they are left out.
 
 import dataclasses
 from dataclasses import dataclass, field
-from typing import Any, Dict, Mapping, Optional, Union
+from typing import Any, Dict, List, Mapping, Optional, Union
 
 
 class RequestModel:
@@ -476,7 +476,7 @@ class ScheduleMeetingRequest(RequestModel):
     subscription_id: Any = None
     visitors_auto_promote: Any = None
     visitors_toggle_mode: Any = None
-    weeklyWeekDays: Any = None
+    weeklyWeekDays: Union[List[Any], Any] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -531,7 +531,7 @@ class EditMeetingRequest(RequestModel):
     subscription_id: Any = None
     visitors_auto_promote: Any = None
     visitors_toggle_mode: Any = None
-    weeklyWeekDays: Any = None
+    weeklyWeekDays: Union[List[Any], Any] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -786,7 +786,7 @@ class SaveDefaultStorageRequest(RequestModel):
 class AddContactsToGroupRequest(RequestModel):
     """Body of ``addContactsToGroup`` (``client.contacts.add_contacts_to_group``)."""
 
-    contact_id: Any
+    contact_id: Union[List[Any], Any]
     group_id: Any
     extra: Dict[str, Any] = field(default_factory=dict)
 
@@ -795,7 +795,7 @@ class AddContactsToGroupRequest(RequestModel):
 class RemoveContactsFromGroupRequest(RequestModel):
     """Body of ``removeContactsFromGroup`` (``client.contacts.remove_contacts_from_group``)."""
 
-    contact_id: Any
+    contact_id: Union[List[Any], Any]
     group_id: Any
     extra: Dict[str, Any] = field(default_factory=dict)
 
