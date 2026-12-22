@@ -68,3 +68,20 @@ def test_module_methods_call_their_own_endpoint(spec):
     for ep in spec["endpoints"]:
         source = inspect.getsource(getattr(MeetHourClient, snake(ep["name"])))
         assert '"{}"'.format(ep["name"]) in source
+
+
+VISITORS_FIELDS = ("enable_visitors_mode", "visitors_toggle_mode", "visitors_auto_promote")
+
+
+def test_visitors_mode_fields_are_not_offered_on_meetings():
+    import dataclasses
+
+    from pymeethour import ENDPOINTS_BY_NAME
+
+    for name in ("scheduleMeeting", "editMeeting"):
+        ep = ENDPOINTS_BY_NAME[name]
+        assert not set(VISITORS_FIELDS) & set(ep.required + ep.optional), name
+        model = getattr(models, name[0].upper() + name[1:] + "Request")
+        assert not set(VISITORS_FIELDS) & {f.name for f in dataclasses.fields(model)}, name
+    # Webinar audience settings are unchanged.
+    assert "visitorsToggleMode" in ENDPOINTS_BY_NAME["scheduleWebinar"].optional

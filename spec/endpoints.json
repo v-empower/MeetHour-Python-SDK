@@ -613,7 +613,6 @@
     "client_app_meeting",
     "default_recording_storage",
     "enable_pre_registration",
-    "enable_visitors_mode",
     "endBy",
     "end_date_time",
     "end_times",
@@ -644,8 +643,6 @@
     "share_video",
     "show_in_portal",
     "subscription_id",
-    "visitors_auto_promote",
-    "visitors_toggle_mode",
     "weeklyWeekDays"
    ],
    "auth": true
@@ -674,7 +671,6 @@
     "attend",
     "default_recording_storage",
     "enable_pre_registration",
-    "enable_visitors_mode",
     "endBy",
     "end_date_time",
     "end_times",
@@ -705,8 +701,6 @@
     "share_video",
     "show_in_portal",
     "subscription_id",
-    "visitors_auto_promote",
-    "visitors_toggle_mode",
     "weeklyWeekDays"
    ],
    "auth": true
@@ -1658,6 +1652,7 @@
   "Every authenticated call sends Authorization: Bearer <access_token> and a JSON body.",
   "Conference reservation (POST/GET/DELETE /conference) is Prosody-only and is not part of the SDKs.",
   "Left out as private (Meet Hour apps/conference only, per MeetHour-API-Documentation private/docs/Private-API.md): all-features, customer/livestreamsettings, customer/recordsettings, customer/sendemailverification, customer/sendsmsverificationcode, customer/verifysmsverificationcode, meeting/moderatoroptions, meeting/totalparticipants, register, social_login.",
-  "presentation_mode / share_audio / share_video (1|0, optional) on schedule/edit/editpersonal meeting: portal PR v-empower/MeetHour-Dashboard-Laravel#1563. Omitted on schedule = on; omitted on edit = unchanged. viewmeeting/personalroom meeting.settings carry PRESENTATION_MODE / SHARE_AUDIO / SHARE_VIDEO; customer/available_features lists them."
+  "presentation_mode / share_audio / share_video (1|0, optional) on schedule/edit/editpersonal meeting: portal PR v-empower/MeetHour-Dashboard-Laravel#1563. Omitted on schedule = on; omitted on edit = unchanged. viewmeeting/personalroom meeting.settings carry PRESENTATION_MODE / SHARE_AUDIO / SHARE_VIDEO; customer/available_features lists them.",
+  "Visitors-mode fields (enable_visitors_mode, visitors_toggle_mode, visitors_auto_promote) are no longer offered by schedulemeeting/editmeeting (portal PR v-empower/MeetHour-Dashboard-Laravel#1579): accepted without error but ignored. Webinar setup.visitors is unchanged."
  ]
 }

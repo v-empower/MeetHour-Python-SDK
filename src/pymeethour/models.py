@@ -443,7 +443,6 @@ class ScheduleMeetingRequest(RequestModel):
     client_app_meeting: Any = None
     default_recording_storage: Any = None
     enable_pre_registration: Any = None
-    enable_visitors_mode: Any = None
     endBy: Any = None
     end_date_time: Any = None
     end_times: Any = None
@@ -474,8 +473,6 @@ class ScheduleMeetingRequest(RequestModel):
     share_video: Any = None
     show_in_portal: Any = None
     subscription_id: Any = None
-    visitors_auto_promote: Any = None
-    visitors_toggle_mode: Any = None
     weeklyWeekDays: Union[List[Any], Any] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
@@ -498,7 +495,6 @@ class EditMeetingRequest(RequestModel):
     attend: Any = None
     default_recording_storage: Any = None
     enable_pre_registration: Any = None
-    enable_visitors_mode: Any = None
     endBy: Any = None
     end_date_time: Any = None
     end_times: Any = None
@@ -529,8 +525,6 @@ class EditMeetingRequest(RequestModel):
     share_video: Any = None
     show_in_portal: Any = None
     subscription_id: Any = None
-    visitors_auto_promote: Any = None
-    visitors_toggle_mode: Any = None
     weeklyWeekDays: Union[List[Any], Any] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 

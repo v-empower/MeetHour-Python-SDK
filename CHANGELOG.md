@@ -29,4 +29,5 @@
 - `add_contacts_to_group` / `remove_contacts_from_group` send `contact_id` as an array; a single ID is wrapped in a list.
 
 ### Removed
+- Visitors mode on meetings: `enable_visitors_mode`, `visitors_toggle_mode` and `visitors_auto_promote` are no longer offered by `schedule_meeting` / `edit_meeting`. The API accepts and ignores them (v-empower/MeetHour-Dashboard-Laravel#1579). The 1.0.x `ScheduleMeeting` / `EditMeeting` types never had them, so no signature changes. Webinar `setup.visitors` and `visitorsToggleMode` on `schedule_webinar` are unchanged.
 - Committed `.DS_Store` files (now ignored).

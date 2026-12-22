@@ -158,17 +158,15 @@ class MeetingsModule(_Module):
             ``timezone``
         Optional: ``additional_webinar_fields``, ``agenda``, ``allow_join_before``,
             ``attend``, ``client_app_meeting``, ``default_recording_storage``,
-            ``enable_pre_registration``, ``enable_visitors_mode``, ``endBy``,
-            ``end_date_time``, ``end_times``, ``ghostusers``, ``groups``, ``hostusers``,
-            ``instructions``, ``is_recurring``, ``is_show_portal``,
-            ``live_stream_settings``, ``meeting_agenda``, ``meeting_id``,
-            ``meeting_image``, ``meeting_settings``, ``meeting_topic``, ``monthlyBy``,
-            ``monthlyByDay``, ``monthlyByWeekday``, ``monthlyByWeekdayIndex``,
-            ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``options``,
-            ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
+            ``enable_pre_registration``, ``endBy``, ``end_date_time``, ``end_times``,
+            ``ghostusers``, ``groups``, ``hostusers``, ``instructions``,
+            ``is_recurring``, ``is_show_portal``, ``live_stream_settings``,
+            ``meeting_agenda``, ``meeting_id``, ``meeting_image``, ``meeting_settings``,
+            ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``, ``monthlyByWeekday``,
+            ``monthlyByWeekdayIndex``, ``montlyByWeekday``, ``montlyByWeekdayIndex``,
+            ``options``, ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
             ``send_calendar_invite``, ``share_audio``, ``share_video``,
-            ``show_in_portal``, ``subscription_id``, ``visitors_auto_promote``,
-            ``visitors_toggle_mode``, ``weeklyWeekDays``
+            ``show_in_portal``, ``subscription_id``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.ScheduleMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -184,16 +182,15 @@ class MeetingsModule(_Module):
             ``meeting_meridiem``, ``meeting_time``, ``timezone``
         Optional: ``additional_webinar_fields``, ``agenda``, ``allow_join_before``,
             ``allow_join_before_host``, ``attend``, ``default_recording_storage``,
-            ``enable_pre_registration``, ``enable_visitors_mode``, ``endBy``,
-            ``end_date_time``, ``end_times``, ``ghostusers``, ``groups``, ``hostusers``,
-            ``instructions``, ``is_recurring``, ``is_show_portal``,
-            ``live_stream_settings``, ``meeting_agenda``, ``meeting_name``,
-            ``meeting_settings``, ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``,
-            ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``old_attend``, ``options``,
-            ``passcode``, ``presentation_mode``, ``recipientUpdateChoice``,
-            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
-            ``share_audio``, ``share_video``, ``show_in_portal``, ``subscription_id``,
-            ``visitors_auto_promote``, ``visitors_toggle_mode``, ``weeklyWeekDays``
+            ``enable_pre_registration``, ``endBy``, ``end_date_time``, ``end_times``,
+            ``ghostusers``, ``groups``, ``hostusers``, ``instructions``,
+            ``is_recurring``, ``is_show_portal``, ``live_stream_settings``,
+            ``meeting_agenda``, ``meeting_name``, ``meeting_settings``,
+            ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``, ``montlyByWeekday``,
+            ``montlyByWeekdayIndex``, ``old_attend``, ``options``, ``passcode``,
+            ``presentation_mode``, ``recipientUpdateChoice``, ``recurring_type``,
+            ``repeat_interval``, ``send_calendar_invite``, ``share_audio``,
+            ``share_video``, ``show_in_portal``, ``subscription_id``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.EditMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1894,17 +1891,15 @@ class ClientMethods:
             ``timezone``
         Optional: ``additional_webinar_fields``, ``agenda``, ``allow_join_before``,
             ``attend``, ``client_app_meeting``, ``default_recording_storage``,
-            ``enable_pre_registration``, ``enable_visitors_mode``, ``endBy``,
-            ``end_date_time``, ``end_times``, ``ghostusers``, ``groups``, ``hostusers``,
-            ``instructions``, ``is_recurring``, ``is_show_portal``,
-            ``live_stream_settings``, ``meeting_agenda``, ``meeting_id``,
-            ``meeting_image``, ``meeting_settings``, ``meeting_topic``, ``monthlyBy``,
-            ``monthlyByDay``, ``monthlyByWeekday``, ``monthlyByWeekdayIndex``,
-            ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``options``,
-            ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
+            ``enable_pre_registration``, ``endBy``, ``end_date_time``, ``end_times``,
+            ``ghostusers``, ``groups``, ``hostusers``, ``instructions``,
+            ``is_recurring``, ``is_show_portal``, ``live_stream_settings``,
+            ``meeting_agenda``, ``meeting_id``, ``meeting_image``, ``meeting_settings``,
+            ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``, ``monthlyByWeekday``,
+            ``monthlyByWeekdayIndex``, ``montlyByWeekday``, ``montlyByWeekdayIndex``,
+            ``options``, ``presentation_mode``, ``recurring_type``, ``repeat_interval``,
             ``send_calendar_invite``, ``share_audio``, ``share_video``,
-            ``show_in_portal``, ``subscription_id``, ``visitors_auto_promote``,
-            ``visitors_toggle_mode``, ``weeklyWeekDays``
+            ``show_in_portal``, ``subscription_id``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.ScheduleMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -1920,16 +1915,15 @@ class ClientMethods:
             ``meeting_meridiem``, ``meeting_time``, ``timezone``
         Optional: ``additional_webinar_fields``, ``agenda``, ``allow_join_before``,
             ``allow_join_before_host``, ``attend``, ``default_recording_storage``,
-            ``enable_pre_registration``, ``enable_visitors_mode``, ``endBy``,
-            ``end_date_time``, ``end_times``, ``ghostusers``, ``groups``, ``hostusers``,
-            ``instructions``, ``is_recurring``, ``is_show_portal``,
-            ``live_stream_settings``, ``meeting_agenda``, ``meeting_name``,
-            ``meeting_settings``, ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``,
-            ``montlyByWeekday``, ``montlyByWeekdayIndex``, ``old_attend``, ``options``,
-            ``passcode``, ``presentation_mode``, ``recipientUpdateChoice``,
-            ``recurring_type``, ``repeat_interval``, ``send_calendar_invite``,
-            ``share_audio``, ``share_video``, ``show_in_portal``, ``subscription_id``,
-            ``visitors_auto_promote``, ``visitors_toggle_mode``, ``weeklyWeekDays``
+            ``enable_pre_registration``, ``endBy``, ``end_date_time``, ``end_times``,
+            ``ghostusers``, ``groups``, ``hostusers``, ``instructions``,
+            ``is_recurring``, ``is_show_portal``, ``live_stream_settings``,
+            ``meeting_agenda``, ``meeting_name``, ``meeting_settings``,
+            ``meeting_topic``, ``monthlyBy``, ``monthlyByDay``, ``montlyByWeekday``,
+            ``montlyByWeekdayIndex``, ``old_attend``, ``options``, ``passcode``,
+            ``presentation_mode``, ``recipientUpdateChoice``, ``recurring_type``,
+            ``repeat_interval``, ``send_calendar_invite``, ``share_audio``,
+            ``share_video``, ``show_in_portal``, ``subscription_id``, ``weeklyWeekDays``
 
         Pass a dict, a :class:`pymeethour.models.EditMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
