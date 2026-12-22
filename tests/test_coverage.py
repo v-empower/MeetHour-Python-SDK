@@ -11,9 +11,27 @@ def snake(name):
     return re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", name).lower()
 
 
-def test_catalogue_has_111_endpoints(spec):
-    assert len(spec["endpoints"]) == 111
-    assert len({e["name"] for e in spec["endpoints"]}) == 111
+PRIVATE = ["register", "socialLogin", "getAllFeatures", "getRecordingSettings",
+           "getLiveStreamSettings", "sendEmailVerification", "sendSmsVerificationCode",
+           "verifySmsVerificationCode", "moderatorOptions", "totalParticipants"]
+
+
+def test_catalogue_has_101_endpoints(spec):
+    assert len(spec["endpoints"]) == 101
+    assert len({e["name"] for e in spec["endpoints"]}) == 101
+
+
+def test_private_endpoints_are_not_exposed(spec):
+    from pymeethour import ENDPOINTS_BY_NAME, MHApiService
+
+    client = MeetHourClient()
+    for name in PRIVATE:
+        assert name not in {e["name"] for e in spec["endpoints"]}
+        assert name not in ENDPOINTS_BY_NAME
+        py = snake(name)
+        assert not hasattr(client, py) and not hasattr(MHApiService, py), py
+        assert not any(hasattr(m, py) for m in client._modules.values()), py
+        assert not hasattr(models, name[0].upper() + name[1:] + "Request"), name
 
 
 def test_every_endpoint_has_a_module_method_and_a_flat_method(spec):

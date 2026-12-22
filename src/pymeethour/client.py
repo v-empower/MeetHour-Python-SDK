@@ -150,6 +150,7 @@ class MeetHourClient(ClientMethods):
         body = _to_dict(request)
         body.update(fields)
         self._apply_defaults(endpoint, body)
+        self._normalise(body)
 
         if validate:
             missing = [f for f in endpoint.required if body.get(f) is None]
@@ -176,6 +177,13 @@ class MeetHourClient(ClientMethods):
             body.setdefault("grant_type", "refresh_token")
             if body.get("refresh_token") is None and self._refresh_token:
                 body["refresh_token"] = self._refresh_token
+
+    @staticmethod
+    def _normalise(body: Dict[str, Any]) -> None:
+        # The API expects weeklyWeekDays as an array; accept a single day too.
+        days = body.get("weeklyWeekDays")
+        if days is not None and not isinstance(days, (list, tuple)):
+            body["weeklyWeekDays"] = [days]
 
     def _headers(self, endpoint: Endpoint, token: Optional[str]) -> Dict[str, str]:
         headers = {

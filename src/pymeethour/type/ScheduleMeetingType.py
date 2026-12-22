@@ -30,7 +30,7 @@ class ScheduleMeeting:
         options: list = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        weeklyWeekDays: int = None
+        weeklyWeekDays: "int | list[int]" = None  # sent as a list; a single int is wrapped
     ):
         self.agenda = agenda
         self.attend = attend
@@ -115,5 +115,5 @@ class ScheduleMeeting:
         if(self.repeat_interval != None):
                  scheduleMeeting.update({"repeat_interval": self.repeat_interval})
         if(self.weeklyWeekDays != None):
-                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays})      
+                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays if isinstance(self.weeklyWeekDays, (list, tuple)) else [self.weeklyWeekDays]})      
         return scheduleMeeting  

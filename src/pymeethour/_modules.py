@@ -47,36 +47,6 @@ class AuthModule(_Module):
         """
         return self._client._request_endpoint("refreshToken", request, fields)
 
-    def register(self, request: RequestData = None, **fields: Any) -> Any:
-        """Register.
-
-        ``POST /api/v1.2/register`` (no access token needed)
-
-        Required: ``country``, ``country_code``, ``email``, ``mobile``, ``name``,
-            ``password``, ``timezone``
-        Optional: ``data``, ``device_token``, ``device_type``, ``strip_details``,
-            ``subscription``
-
-        Pass a dict, a :class:`pymeethour.models.RegisterRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("register", request, fields)
-
-    def social_login(self, request: RequestData = None, **fields: Any) -> Any:
-        """Social login.
-
-        ``POST /api/v1.2/social_login`` (no access token needed)
-
-        Required: ``device_token``, ``device_type``, ``email``, ``login_by``, ``name``,
-            ``social_unique_id``
-        Optional: ``country``, ``country_code``, ``data``, ``mobile``,
-            ``strip_details``, ``subscription``, ``timezone``
-
-        Pass a dict, a :class:`pymeethour.models.SocialLoginRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("socialLogin", request, fields)
-
     def forgot_password(self, request: RequestData = None, **fields: Any) -> Any:
         """Forgot password.
 
@@ -240,45 +210,6 @@ class MeetingsModule(_Module):
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._client._request_endpoint("viewMeeting", request, fields)
-
-    def total_participants(self, request: RequestData = None, **fields: Any) -> Any:
-        """Total participants.
-
-        ``POST /api/v1.2/meeting/totalparticipants``
-
-        Optional: ``meeting_id``
-
-        Pass a dict, a :class:`pymeethour.models.TotalParticipantsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("totalParticipants", request, fields)
-
-    def moderator_options(self, request: RequestData = None, **fields: Any) -> Any:
-        """Moderator options.
-
-        ``POST /api/v1.2/meeting/moderatoroptions``
-
-        Required: ``meeting_id``
-        Optional: ``ALLOW_GUEST``, ``ALLOW_JOIN_BEFORE_HOST``,
-            ``AUTO_CAPTION_ON_RECORDING``, ``AUTO_START_LIVESTREAMING``,
-            ``AUTO_START_RECORDING``, ``AUTO_START_TRANSCRIBE``,
-            ``BREAKOUT_ROOMS_ALLOWED``, ``CHAT_PRESERVE``, ``CHAT_RESTORE``,
-            ``CP_CONNECT``, ``DISABLE_JOIN_LEAVE_NOTIFICATIONS``,
-            ``DISABLE_SCREEN_SHARING_FOR_GUEST``, ``DONOR_BOX``,
-            ``ENABLE_BREAKOUT_ROOMS``, ``ENABLE_EMBEED_MEETING``, ``ENABLE_LIVESTREAM``,
-            ``ENABLE_LOBBY``, ``ENABLE_RECORDING``, ``ENABLE_TRANSCRIPTION_MODE``,
-            ``ENABLE_VISITORS_MODE``, ``FOCUS_MODE``, ``FORCE_MUTE_PARTICIPANTS``,
-            ``FORCE_VIDEO_MUTE_PARTICIPANTS``,
-            ``HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE``, ``JOIN_ANYTIME``,
-            ``LIVEPAD``, ``MUTE_PARTICIPANTS``, ``RECORDING_CONSENT_DIALOG``,
-            ``TRANSCRIPTION_QUOTA_EXCEEDED``, ``VIDEO_MUTE_PARTICIPANTS``,
-            ``VISITORS_AUTO_PROMOTE``, ``VISITORS_TOGGLE_MODE``, ``WHITE_BOARD``,
-            ``disabledSounds``
-
-        Pass a dict, a :class:`pymeethour.models.ModeratorOptionsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("moderatorOptions", request, fields)
 
     def archive_meeting(self, request: RequestData = None, **fields: Any) -> Any:
         """Archive meeting.
@@ -524,40 +455,6 @@ class AccountModule(_Module):
         """
         return self._client._request_endpoint("deleteAccount", request, fields)
 
-    def send_email_verification(self, request: RequestData = None, **fields: Any) -> Any:
-        """Send email verification.
-
-        ``POST /api/v1.2/customer/sendemailverification``
-
-        Pass a dict, a :class:`pymeethour.models.SendEmailVerificationRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("sendEmailVerification", request, fields)
-
-    def send_sms_verification_code(self, request: RequestData = None, **fields: Any) -> Any:
-        """Send sms verification code.
-
-        ``POST /api/v1.2/customer/sendsmsverificationcode``
-
-        Required: ``country_code``, ``mobile``
-
-        Pass a dict, a :class:`pymeethour.models.SendSmsVerificationCodeRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("sendSmsVerificationCode", request, fields)
-
-    def verify_sms_verification_code(self, request: RequestData = None, **fields: Any) -> Any:
-        """Verify sms verification code.
-
-        ``POST /api/v1.2/customer/verifysmsverificationcode``
-
-        Required: ``verification_code``
-
-        Pass a dict, a :class:`pymeethour.models.VerifySmsVerificationCodeRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("verifySmsVerificationCode", request, fields)
-
     def save_language_preference(self, request: RequestData = None, **fields: Any) -> Any:
         """Save language preference.
 
@@ -615,16 +512,6 @@ class UtilityModule(_Module):
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._client._request_endpoint("getTimezones", request, fields)
-
-    def get_all_features(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get all features.
-
-        ``POST /api/v1.2/all-features`` (no access token needed)
-
-        Pass a dict, a :class:`pymeethour.models.GetAllFeaturesRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("getAllFeatures", request, fields)
 
 
 class ContactsModule(_Module):
@@ -1116,110 +1003,8 @@ class NotificationsModule(_Module):
         return self._client._request_endpoint("registerDevice", request, fields)
 
 
-class RecordingsModule(_Module):
-    """Recordings and transcriptions (``client.recordings``)."""
-
-    def get_recording_settings(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get recording settings.
-
-        ``POST /api/v1.2/customer/recordsettings``
-
-        Required: ``meeting_id``
-        Optional: ``filter_by``
-
-        Pass a dict, a :class:`pymeethour.models.GetRecordingSettingsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("getRecordingSettings", request, fields)
-
-    def list_recordings(self, request: RequestData = None, **fields: Any) -> Any:
-        """List recordings.
-
-        ``POST /api/v1.2/customer/videorecordinglist``
-
-        Optional: ``filter_by``, ``filter_by_subscription_id``, ``limit``,
-            ``meeting_id``, ``page``
-
-        Pass a dict, a :class:`pymeethour.models.ListRecordingsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("listRecordings", request, fields)
-
-    def delete_recording(self, request: RequestData = None, **fields: Any) -> Any:
-        """Delete recording.
-
-        ``POST /api/v1.2/customer/deleterecording``
-
-        Required: ``recording_id``
-
-        Pass a dict, a :class:`pymeethour.models.DeleteRecordingRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("deleteRecording", request, fields)
-
-    def get_recording(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get recording.
-
-        ``POST /api/v1.2/customer/getsinglerecording``
-
-        Required: ``recording_id``
-
-        Pass a dict, a :class:`pymeethour.models.GetRecordingRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("getRecording", request, fields)
-
-    def list_transcriptions(self, request: RequestData = None, **fields: Any) -> Any:
-        """List transcriptions.
-
-        ``POST /api/v1.2/customer/transcriptionslist``
-
-        Optional: ``filter_by_subscription_id``, ``limit``, ``meeting_id``, ``page``
-
-        Pass a dict, a :class:`pymeethour.models.ListTranscriptionsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("listTranscriptions", request, fields)
-
-    def view_transcription(self, request: RequestData = None, **fields: Any) -> Any:
-        """View transcription.
-
-        ``POST /api/v1.2/customer/viewtranscription``
-
-        Required: ``transcription_id``
-
-        Pass a dict, a :class:`pymeethour.models.ViewTranscriptionRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("viewTranscription", request, fields)
-
-    def get_transcription_quota(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get transcription quota.
-
-        ``POST /api/v1.2/customer/transcriptionquota``
-
-        Optional: ``current_subcription_plan``, ``price``, ``total_host_accounts``
-
-        Pass a dict, a :class:`pymeethour.models.GetTranscriptionQuotaRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("getTranscriptionQuota", request, fields)
-
-
 class StorageModule(_Module):
     """Recording storage and live streaming (``client.storage``)."""
-
-    def get_live_stream_settings(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get live stream settings.
-
-        ``POST /api/v1.2/customer/livestreamsettings``
-
-        Required: ``meeting_id``
-
-        Pass a dict, a :class:`pymeethour.models.GetLiveStreamSettingsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._client._request_endpoint("getLiveStreamSettings", request, fields)
 
     def save_live_stream_settings(self, request: RequestData = None, **fields: Any) -> Any:
         """Save live stream settings.
@@ -1307,6 +1092,83 @@ class StorageModule(_Module):
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._client._request_endpoint("logoutCloudProviders", request, fields)
+
+
+class RecordingsModule(_Module):
+    """Recordings and transcriptions (``client.recordings``)."""
+
+    def list_recordings(self, request: RequestData = None, **fields: Any) -> Any:
+        """List recordings.
+
+        ``POST /api/v1.2/customer/videorecordinglist``
+
+        Optional: ``filter_by``, ``filter_by_subscription_id``, ``limit``,
+            ``meeting_id``, ``page``
+
+        Pass a dict, a :class:`pymeethour.models.ListRecordingsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("listRecordings", request, fields)
+
+    def delete_recording(self, request: RequestData = None, **fields: Any) -> Any:
+        """Delete recording.
+
+        ``POST /api/v1.2/customer/deleterecording``
+
+        Required: ``recording_id``
+
+        Pass a dict, a :class:`pymeethour.models.DeleteRecordingRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("deleteRecording", request, fields)
+
+    def get_recording(self, request: RequestData = None, **fields: Any) -> Any:
+        """Get recording.
+
+        ``POST /api/v1.2/customer/getsinglerecording``
+
+        Required: ``recording_id``
+
+        Pass a dict, a :class:`pymeethour.models.GetRecordingRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("getRecording", request, fields)
+
+    def list_transcriptions(self, request: RequestData = None, **fields: Any) -> Any:
+        """List transcriptions.
+
+        ``POST /api/v1.2/customer/transcriptionslist``
+
+        Optional: ``filter_by_subscription_id``, ``limit``, ``meeting_id``, ``page``
+
+        Pass a dict, a :class:`pymeethour.models.ListTranscriptionsRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("listTranscriptions", request, fields)
+
+    def view_transcription(self, request: RequestData = None, **fields: Any) -> Any:
+        """View transcription.
+
+        ``POST /api/v1.2/customer/viewtranscription``
+
+        Required: ``transcription_id``
+
+        Pass a dict, a :class:`pymeethour.models.ViewTranscriptionRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("viewTranscription", request, fields)
+
+    def get_transcription_quota(self, request: RequestData = None, **fields: Any) -> Any:
+        """Get transcription quota.
+
+        ``POST /api/v1.2/customer/transcriptionquota``
+
+        Optional: ``current_subcription_plan``, ``price``, ``total_host_accounts``
+
+        Pass a dict, a :class:`pymeethour.models.GetTranscriptionQuotaRequest`, keyword
+        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
+        """
+        return self._client._request_endpoint("getTranscriptionQuota", request, fields)
 
 
 class AnalyticsModule(_Module):
@@ -1481,8 +1343,8 @@ MODULE_CLASSES: Dict[str, Any] = {
     'hosts': HostsModule,
     'subscriptions': SubscriptionsModule,
     'notifications': NotificationsModule,
-    'recordings': RecordingsModule,
     'storage': StorageModule,
+    'recordings': RecordingsModule,
     'analytics': AnalyticsModule,
     'webinars': WebinarsModule,
 }
@@ -1540,14 +1402,14 @@ class ClientMethods:
         return self._modules['notifications']  # type: ignore[return-value]
 
     @property
-    def recordings(self) -> RecordingsModule:
-        """Recordings and transcriptions."""
-        return self._modules['recordings']  # type: ignore[return-value]
-
-    @property
     def storage(self) -> StorageModule:
         """Recording storage and live streaming."""
         return self._modules['storage']  # type: ignore[return-value]
+
+    @property
+    def recordings(self) -> RecordingsModule:
+        """Recordings and transcriptions."""
+        return self._modules['recordings']  # type: ignore[return-value]
 
     @property
     def analytics(self) -> AnalyticsModule:
@@ -1584,36 +1446,6 @@ class ClientMethods:
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._request_endpoint("refreshToken", request, fields)
-
-    def register(self, request: RequestData = None, **fields: Any) -> Any:
-        """Register.
-
-        ``POST /api/v1.2/register`` (no access token needed)
-
-        Required: ``country``, ``country_code``, ``email``, ``mobile``, ``name``,
-            ``password``, ``timezone``
-        Optional: ``data``, ``device_token``, ``device_type``, ``strip_details``,
-            ``subscription``
-
-        Pass a dict, a :class:`pymeethour.models.RegisterRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("register", request, fields)
-
-    def social_login(self, request: RequestData = None, **fields: Any) -> Any:
-        """Social login.
-
-        ``POST /api/v1.2/social_login`` (no access token needed)
-
-        Required: ``device_token``, ``device_type``, ``email``, ``login_by``, ``name``,
-            ``social_unique_id``
-        Optional: ``country``, ``country_code``, ``data``, ``mobile``,
-            ``strip_details``, ``subscription``, ``timezone``
-
-        Pass a dict, a :class:`pymeethour.models.SocialLoginRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("socialLogin", request, fields)
 
     def generate_jwt(self, request: RequestData = None, **fields: Any) -> Any:
         """Generate jwt.
@@ -2198,18 +2030,6 @@ class ClientMethods:
         """
         return self._request_endpoint("updateSubscription", request, fields)
 
-    def total_participants(self, request: RequestData = None, **fields: Any) -> Any:
-        """Total participants.
-
-        ``POST /api/v1.2/meeting/totalparticipants``
-
-        Optional: ``meeting_id``
-
-        Pass a dict, a :class:`pymeethour.models.TotalParticipantsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("totalParticipants", request, fields)
-
     def get_current_subscription_features(self, request: RequestData = None, **fields: Any) -> Any:
         """Get current subscription features.
 
@@ -2232,31 +2052,6 @@ class ClientMethods:
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._request_endpoint("saveNotificationSettings", request, fields)
-
-    def get_recording_settings(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get recording settings.
-
-        ``POST /api/v1.2/customer/recordsettings``
-
-        Required: ``meeting_id``
-        Optional: ``filter_by``
-
-        Pass a dict, a :class:`pymeethour.models.GetRecordingSettingsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("getRecordingSettings", request, fields)
-
-    def get_live_stream_settings(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get live stream settings.
-
-        ``POST /api/v1.2/customer/livestreamsettings``
-
-        Required: ``meeting_id``
-
-        Pass a dict, a :class:`pymeethour.models.GetLiveStreamSettingsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("getLiveStreamSettings", request, fields)
 
     def save_live_stream_settings(self, request: RequestData = None, **fields: Any) -> Any:
         """Save live stream settings.
@@ -2306,33 +2101,6 @@ class ClientMethods:
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._request_endpoint("saveOneDriveToken", request, fields)
-
-    def moderator_options(self, request: RequestData = None, **fields: Any) -> Any:
-        """Moderator options.
-
-        ``POST /api/v1.2/meeting/moderatoroptions``
-
-        Required: ``meeting_id``
-        Optional: ``ALLOW_GUEST``, ``ALLOW_JOIN_BEFORE_HOST``,
-            ``AUTO_CAPTION_ON_RECORDING``, ``AUTO_START_LIVESTREAMING``,
-            ``AUTO_START_RECORDING``, ``AUTO_START_TRANSCRIBE``,
-            ``BREAKOUT_ROOMS_ALLOWED``, ``CHAT_PRESERVE``, ``CHAT_RESTORE``,
-            ``CP_CONNECT``, ``DISABLE_JOIN_LEAVE_NOTIFICATIONS``,
-            ``DISABLE_SCREEN_SHARING_FOR_GUEST``, ``DONOR_BOX``,
-            ``ENABLE_BREAKOUT_ROOMS``, ``ENABLE_EMBEED_MEETING``, ``ENABLE_LIVESTREAM``,
-            ``ENABLE_LOBBY``, ``ENABLE_RECORDING``, ``ENABLE_TRANSCRIPTION_MODE``,
-            ``ENABLE_VISITORS_MODE``, ``FOCUS_MODE``, ``FORCE_MUTE_PARTICIPANTS``,
-            ``FORCE_VIDEO_MUTE_PARTICIPANTS``,
-            ``HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE``, ``JOIN_ANYTIME``,
-            ``LIVEPAD``, ``MUTE_PARTICIPANTS``, ``RECORDING_CONSENT_DIALOG``,
-            ``TRANSCRIPTION_QUOTA_EXCEEDED``, ``VIDEO_MUTE_PARTICIPANTS``,
-            ``VISITORS_AUTO_PROMOTE``, ``VISITORS_TOGGLE_MODE``, ``WHITE_BOARD``,
-            ``disabledSounds``
-
-        Pass a dict, a :class:`pymeethour.models.ModeratorOptionsRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("moderatorOptions", request, fields)
 
     def archive_meeting(self, request: RequestData = None, **fields: Any) -> Any:
         """Archive meeting.
@@ -2536,40 +2304,6 @@ class ClientMethods:
         """
         return self._request_endpoint("getRecording", request, fields)
 
-    def send_email_verification(self, request: RequestData = None, **fields: Any) -> Any:
-        """Send email verification.
-
-        ``POST /api/v1.2/customer/sendemailverification``
-
-        Pass a dict, a :class:`pymeethour.models.SendEmailVerificationRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("sendEmailVerification", request, fields)
-
-    def send_sms_verification_code(self, request: RequestData = None, **fields: Any) -> Any:
-        """Send sms verification code.
-
-        ``POST /api/v1.2/customer/sendsmsverificationcode``
-
-        Required: ``country_code``, ``mobile``
-
-        Pass a dict, a :class:`pymeethour.models.SendSmsVerificationCodeRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("sendSmsVerificationCode", request, fields)
-
-    def verify_sms_verification_code(self, request: RequestData = None, **fields: Any) -> Any:
-        """Verify sms verification code.
-
-        ``POST /api/v1.2/customer/verifysmsverificationcode``
-
-        Required: ``verification_code``
-
-        Pass a dict, a :class:`pymeethour.models.VerifySmsVerificationCodeRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("verifySmsVerificationCode", request, fields)
-
     def list_analytics(self, request: RequestData = None, **fields: Any) -> Any:
         """List analytics.
 
@@ -2658,16 +2392,6 @@ class ClientMethods:
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
         return self._request_endpoint("meetingFeedback", request, fields)
-
-    def get_all_features(self, request: RequestData = None, **fields: Any) -> Any:
-        """Get all features.
-
-        ``POST /api/v1.2/all-features`` (no access token needed)
-
-        Pass a dict, a :class:`pymeethour.models.GetAllFeaturesRequest`, keyword
-        arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
-        """
-        return self._request_endpoint("getAllFeatures", request, fields)
 
     def list_transcriptions(self, request: RequestData = None, **fields: Any) -> Any:
         """List transcriptions.

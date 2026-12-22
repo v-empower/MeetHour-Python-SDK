@@ -41,57 +41,6 @@
    "auth": false
   },
   {
-   "module": "auth",
-   "name": "register",
-   "http": "POST",
-   "path": "register",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "country",
-    "country_code",
-    "email",
-    "mobile",
-    "name",
-    "password",
-    "timezone"
-   ],
-   "optional": [
-    "data",
-    "device_token",
-    "device_type",
-    "strip_details",
-    "subscription"
-   ],
-   "auth": false
-  },
-  {
-   "module": "auth",
-   "name": "socialLogin",
-   "http": "POST",
-   "path": "social_login",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "device_token",
-    "device_type",
-    "email",
-    "login_by",
-    "name",
-    "social_unique_id"
-   ],
-   "optional": [
-    "country",
-    "country_code",
-    "data",
-    "mobile",
-    "strip_details",
-    "subscription",
-    "timezone"
-   ],
-   "auth": false
-  },
-  {
    "module": "meetings",
    "name": "generateJwt",
    "http": "POST",
@@ -864,19 +813,6 @@
    "auth": true
   },
   {
-   "module": "meetings",
-   "name": "totalParticipants",
-   "http": "POST",
-   "path": "meeting/totalparticipants",
-   "versioned": true,
-   "path_params": [],
-   "required": [],
-   "optional": [
-    "meeting_id"
-   ],
-   "auth": true
-  },
-  {
    "module": "account",
    "name": "getCurrentSubscriptionFeatures",
    "http": "POST",
@@ -899,34 +835,6 @@
     "participant_notify_email",
     "push_notification",
     "sms_notification"
-   ],
-   "optional": [],
-   "auth": true
-  },
-  {
-   "module": "recordings",
-   "name": "getRecordingSettings",
-   "http": "POST",
-   "path": "customer/recordsettings",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "meeting_id"
-   ],
-   "optional": [
-    "filter_by"
-   ],
-   "auth": true
-  },
-  {
-   "module": "storage",
-   "name": "getLiveStreamSettings",
-   "http": "POST",
-   "path": "customer/livestreamsettings",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "meeting_id"
    ],
    "optional": [],
    "auth": true
@@ -993,54 +901,6 @@
     "refresh_token"
    ],
    "optional": [],
-   "auth": true
-  },
-  {
-   "module": "meetings",
-   "name": "moderatorOptions",
-   "http": "POST",
-   "path": "meeting/moderatoroptions",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "meeting_id"
-   ],
-   "optional": [
-    "ALLOW_GUEST",
-    "ALLOW_JOIN_BEFORE_HOST",
-    "AUTO_CAPTION_ON_RECORDING",
-    "AUTO_START_LIVESTREAMING",
-    "AUTO_START_RECORDING",
-    "AUTO_START_TRANSCRIBE",
-    "BREAKOUT_ROOMS_ALLOWED",
-    "CHAT_PRESERVE",
-    "CHAT_RESTORE",
-    "CP_CONNECT",
-    "DISABLE_JOIN_LEAVE_NOTIFICATIONS",
-    "DISABLE_SCREEN_SHARING_FOR_GUEST",
-    "DONOR_BOX",
-    "ENABLE_BREAKOUT_ROOMS",
-    "ENABLE_EMBEED_MEETING",
-    "ENABLE_LIVESTREAM",
-    "ENABLE_LOBBY",
-    "ENABLE_RECORDING",
-    "ENABLE_TRANSCRIPTION_MODE",
-    "ENABLE_VISITORS_MODE",
-    "FOCUS_MODE",
-    "FORCE_MUTE_PARTICIPANTS",
-    "FORCE_VIDEO_MUTE_PARTICIPANTS",
-    "HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE",
-    "JOIN_ANYTIME",
-    "LIVEPAD",
-    "MUTE_PARTICIPANTS",
-    "RECORDING_CONSENT_DIALOG",
-    "TRANSCRIPTION_QUOTA_EXCEEDED",
-    "VIDEO_MUTE_PARTICIPANTS",
-    "VISITORS_AUTO_PROMOTE",
-    "VISITORS_TOGGLE_MODE",
-    "WHITE_BOARD",
-    "disabledSounds"
-   ],
    "auth": true
   },
   {
@@ -1295,44 +1155,6 @@
    "auth": true
   },
   {
-   "module": "account",
-   "name": "sendEmailVerification",
-   "http": "POST",
-   "path": "customer/sendemailverification",
-   "versioned": true,
-   "path_params": [],
-   "required": [],
-   "optional": [],
-   "auth": true
-  },
-  {
-   "module": "account",
-   "name": "sendSmsVerificationCode",
-   "http": "POST",
-   "path": "customer/sendsmsverificationcode",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "country_code",
-    "mobile"
-   ],
-   "optional": [],
-   "auth": true
-  },
-  {
-   "module": "account",
-   "name": "verifySmsVerificationCode",
-   "http": "POST",
-   "path": "customer/verifysmsverificationcode",
-   "versioned": true,
-   "path_params": [],
-   "required": [
-    "verification_code"
-   ],
-   "optional": [],
-   "auth": true
-  },
-  {
    "module": "analytics",
    "name": "listAnalytics",
    "http": "POST",
@@ -1450,17 +1272,6 @@
     "to_date"
    ],
    "auth": true
-  },
-  {
-   "module": "utility",
-   "name": "getAllFeatures",
-   "http": "POST",
-   "path": "all-features",
-   "versioned": true,
-   "path_params": [],
-   "required": [],
-   "optional": [],
-   "auth": false
   },
   {
    "module": "recordings",
@@ -1836,6 +1647,7 @@
  "notes": [
   "Versioned paths are relative to {base_url}/api/{api_version}/; unversioned ones to {base_url}/.",
   "Every authenticated call sends Authorization: Bearer <access_token> and a JSON body.",
-  "Conference reservation (POST/GET/DELETE /conference) is Prosody-only and is not part of the SDKs."
+  "Conference reservation (POST/GET/DELETE /conference) is Prosody-only and is not part of the SDKs.",
+  "Left out as private (Meet Hour apps/conference only, per MeetHour-API-Documentation private/docs/Private-API.md): all-features, customer/livestreamsettings, customer/recordsettings, customer/sendemailverification, customer/sendsmsverificationcode, customer/verifysmsverificationcode, meeting/moderatoroptions, meeting/totalparticipants, register, social_login."
  ]
 }

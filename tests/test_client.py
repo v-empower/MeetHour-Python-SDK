@@ -107,6 +107,22 @@ def test_extra_keys_pass_through_and_kwargs_win(client):
 
 
 @responses.activate
+def test_weekly_week_days_is_sent_as_a_list(client):
+    from pymeethour.type.ScheduleMeetingType import ScheduleMeeting
+
+    responses.add(responses.POST, BASE + "/api/v1.2/meeting/schedulemeeting", json={"success": True})
+    client.schedule_meeting(MEETING, weeklyWeekDays=3)
+    client.schedule_meeting(MEETING, weeklyWeekDays=[1, 3])
+    legacy = ScheduleMeeting("Sync", "123456", "10:00", "AM", "25-12-2026", "UTC",
+                             duration_hr=1, duration_min=0, weeklyWeekDays=[2, 4])
+    client.schedule_meeting(legacy)
+    legacy_int = ScheduleMeeting("Sync", "123456", "10:00", "AM", "25-12-2026", "UTC",
+                                 duration_hr=1, duration_min=0, weeklyWeekDays=5)
+    client.schedule_meeting(legacy_int)
+    assert [body(c)["weeklyWeekDays"] for c in responses.calls] == [[3], [1, 3], [2, 4], [5]]
+
+
+@responses.activate
 def test_dataclass_request(client):
     responses.add(responses.POST, BASE + "/api/v1.2/meeting/schedulemeeting", json={"success": True})
     responses.add(responses.POST, BASE + "/api/v1.2/customer/addcontact", json={"success": True})

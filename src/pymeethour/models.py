@@ -57,45 +57,6 @@ class RefreshTokenRequest(RequestModel):
 
 
 @dataclass
-class RegisterRequest(RequestModel):
-    """Body of ``register`` (``client.auth.register``)."""
-
-    country: Any
-    country_code: Any
-    email: Any
-    mobile: Any
-    name: Any
-    password: Any
-    timezone: Any
-    data: Any = None
-    device_token: Any = None
-    device_type: Any = None
-    strip_details: Any = None
-    subscription: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class SocialLoginRequest(RequestModel):
-    """Body of ``socialLogin`` (``client.auth.social_login``)."""
-
-    device_token: Any
-    device_type: Any
-    email: Any
-    login_by: Any
-    name: Any
-    social_unique_id: Any
-    country: Any = None
-    country_code: Any = None
-    data: Any = None
-    mobile: Any = None
-    strip_details: Any = None
-    subscription: Any = None
-    timezone: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
 class GenerateJwtRequest(RequestModel):
     """Body of ``generateJwt`` (``client.meetings.generate_jwt``)."""
 
@@ -636,14 +597,6 @@ class UpdateSubscriptionRequest(RequestModel):
 
 
 @dataclass
-class TotalParticipantsRequest(RequestModel):
-    """Body of ``totalParticipants`` (``client.meetings.total_participants``)."""
-
-    meeting_id: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
 class GetCurrentSubscriptionFeaturesRequest(RequestModel):
     """Body of ``getCurrentSubscriptionFeatures`` (``client.account.get_current_subscription_features``)."""
 
@@ -658,23 +611,6 @@ class SaveNotificationSettingsRequest(RequestModel):
     participant_notify_email: Any
     push_notification: Any
     sms_notification: Any
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class GetRecordingSettingsRequest(RequestModel):
-    """Body of ``getRecordingSettings`` (``client.recordings.get_recording_settings``)."""
-
-    meeting_id: Any
-    filter_by: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class GetLiveStreamSettingsRequest(RequestModel):
-    """Body of ``getLiveStreamSettings`` (``client.storage.get_live_stream_settings``)."""
-
-    meeting_id: Any
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -720,48 +656,6 @@ class SaveOneDriveTokenRequest(RequestModel):
     meeting_id: Any
     onedrive_token: Any
     refresh_token: Any
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class ModeratorOptionsRequest(RequestModel):
-    """Body of ``moderatorOptions`` (``client.meetings.moderator_options``)."""
-
-    meeting_id: Any
-    ALLOW_GUEST: Any = None
-    ALLOW_JOIN_BEFORE_HOST: Any = None
-    AUTO_CAPTION_ON_RECORDING: Any = None
-    AUTO_START_LIVESTREAMING: Any = None
-    AUTO_START_RECORDING: Any = None
-    AUTO_START_TRANSCRIBE: Any = None
-    BREAKOUT_ROOMS_ALLOWED: Any = None
-    CHAT_PRESERVE: Any = None
-    CHAT_RESTORE: Any = None
-    CP_CONNECT: Any = None
-    DISABLE_JOIN_LEAVE_NOTIFICATIONS: Any = None
-    DISABLE_SCREEN_SHARING_FOR_GUEST: Any = None
-    DONOR_BOX: Any = None
-    ENABLE_BREAKOUT_ROOMS: Any = None
-    ENABLE_EMBEED_MEETING: Any = None
-    ENABLE_LIVESTREAM: Any = None
-    ENABLE_LOBBY: Any = None
-    ENABLE_RECORDING: Any = None
-    ENABLE_TRANSCRIPTION_MODE: Any = None
-    ENABLE_VISITORS_MODE: Any = None
-    FOCUS_MODE: Any = None
-    FORCE_MUTE_PARTICIPANTS: Any = None
-    FORCE_VIDEO_MUTE_PARTICIPANTS: Any = None
-    HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE: Any = None
-    JOIN_ANYTIME: Any = None
-    LIVEPAD: Any = None
-    MUTE_PARTICIPANTS: Any = None
-    RECORDING_CONSENT_DIALOG: Any = None
-    TRANSCRIPTION_QUOTA_EXCEEDED: Any = None
-    VIDEO_MUTE_PARTICIPANTS: Any = None
-    VISITORS_AUTO_PROMOTE: Any = None
-    VISITORS_TOGGLE_MODE: Any = None
-    WHITE_BOARD: Any = None
-    disabledSounds: Any = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -933,30 +827,6 @@ class GetRecordingRequest(RequestModel):
 
 
 @dataclass
-class SendEmailVerificationRequest(RequestModel):
-    """Body of ``sendEmailVerification`` (``client.account.send_email_verification``)."""
-
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class SendSmsVerificationCodeRequest(RequestModel):
-    """Body of ``sendSmsVerificationCode`` (``client.account.send_sms_verification_code``)."""
-
-    country_code: Any
-    mobile: Any
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class VerifySmsVerificationCodeRequest(RequestModel):
-    """Body of ``verifySmsVerificationCode`` (``client.account.verify_sms_verification_code``)."""
-
-    verification_code: Any
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
 class ListAnalyticsRequest(RequestModel):
     """Body of ``listAnalytics`` (``client.analytics.list_analytics``)."""
 
@@ -1034,13 +904,6 @@ class MeetingFeedbackRequest(RequestModel):
     ratings: Any = None
     summary: Any = None
     to_date: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class GetAllFeaturesRequest(RequestModel):
-    """Body of ``getAllFeatures`` (``client.utility.get_all_features``)."""
-
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -1295,8 +1158,6 @@ __all__ = [
     "RequestData",
     "LoginRequest",
     "RefreshTokenRequest",
-    "RegisterRequest",
-    "SocialLoginRequest",
     "GenerateJwtRequest",
     "ForgotPasswordRequest",
     "GetUserDetailsFromTokenRequest",
@@ -1343,16 +1204,12 @@ __all__ = [
     "CancelScheduledChangeRequest",
     "UpdateLicenceQuantityRequest",
     "UpdateSubscriptionRequest",
-    "TotalParticipantsRequest",
     "GetCurrentSubscriptionFeaturesRequest",
     "SaveNotificationSettingsRequest",
-    "GetRecordingSettingsRequest",
-    "GetLiveStreamSettingsRequest",
     "SaveLiveStreamSettingsRequest",
     "SaveDefaultLiveStreamSettingsRequest",
     "SaveDropboxTokenRequest",
     "SaveOneDriveTokenRequest",
-    "ModeratorOptionsRequest",
     "ArchiveMeetingRequest",
     "ArchivedMeetingsRequest",
     "EditPersonalMeetingRequest",
@@ -1369,9 +1226,6 @@ __all__ = [
     "GetAvailableFeaturesRequest",
     "DeleteAccountRequest",
     "GetRecordingRequest",
-    "SendEmailVerificationRequest",
-    "SendSmsVerificationCodeRequest",
-    "VerifySmsVerificationCodeRequest",
     "ListAnalyticsRequest",
     "NotificationCentreRequest",
     "MarkNotificationsReadRequest",
@@ -1379,7 +1233,6 @@ __all__ = [
     "UsageAnalyticsRequest",
     "MeetingAnalyticsRequest",
     "MeetingFeedbackRequest",
-    "GetAllFeaturesRequest",
     "ListTranscriptionsRequest",
     "ViewTranscriptionRequest",
     "GetTranscriptionQuotaRequest",

@@ -36,6 +36,8 @@ https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Python
 
 ## Installation
 
+Requires Python 3.11 or newer (tested on 3.11, 3.12, 3.13, 3.14 and 3.15). 3.10 and older reached end of life and are not supported.
+
 Using pip:
 
 `pip install -U pymeethour`
@@ -188,16 +190,15 @@ What changed:
 
 ### API End Points Supported
 
-All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
+All 101 public v1.2 endpoints (plus the v1.3 meeting analytics endpoint). The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
 
+<!-- methods:start -->
 #### `client.auth`
 
 | Method | HTTP | Path | Required fields |
 | --- | --- | --- | --- |
 | `login` | POST | `/oauth/token` 🔓 | `client_id`, `client_secret`, `username`, `password` |
 | `refresh_token` | POST | `/oauth/token` 🔓 | `client_id`, `client_secret`, `refresh_token` |
-| `register` | POST | `register` 🔓 | `country`, `country_code`, `email`, `mobile`, `name`, `password`, `timezone` |
-| `social_login` | POST | `social_login` 🔓 | `device_token`, `device_type`, `email`, `login_by`, `name`, `social_unique_id` |
 | `forgot_password` | POST | `forgotpassword` 🔓 | `client_id`, `client_secret`, `email` |
 
 #### `client.meetings`
@@ -214,8 +215,6 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | `schedule_meeting` | POST | `meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
 | `edit_meeting` | POST | `meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
 | `view_meeting` | POST | `meeting/viewmeeting` | `meeting_id` |
-| `total_participants` | POST | `meeting/totalparticipants` | — |
-| `moderator_options` | POST | `meeting/moderatoroptions` | `meeting_id` |
 | `archive_meeting` | POST | `meeting/archivemeeting` | `id` |
 | `archived_meetings` | POST | `meeting/archivmeetinglist` | — |
 | `edit_personal_meeting` | POST | `meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
@@ -240,9 +239,6 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | `convert_to_free_account` | POST | `customer/convert_to_free_account` | — |
 | `get_available_features` | POST | `customer/available_features` | — |
 | `delete_account` | POST | `customer/delete_account` | `email` |
-| `send_email_verification` | POST | `customer/sendemailverification` | — |
-| `send_sms_verification_code` | POST | `customer/sendsmsverificationcode` | `country_code`, `mobile` |
-| `verify_sms_verification_code` | POST | `customer/verifysmsverificationcode` | `verification_code` |
 | `save_language_preference` | POST | `customer/save_language_preference` | `language` |
 | `get_languages` | POST | `customer/getLanguages` | — |
 | `save_voice_clone_preference` | POST | `customer/saveVoiceClonepreference` | `voiceClone` |
@@ -253,7 +249,6 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | --- | --- | --- | --- |
 | `get_countries` | POST | `getCountrylist` 🔓 | — |
 | `get_timezones` | POST | `getTimezone` 🔓 | — |
-| `get_all_features` | POST | `all-features` 🔓 | — |
 
 #### `client.contacts`
 
@@ -314,23 +309,10 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | `mark_notifications_read` | POST | `customer/notification_centre/read` | `ids` |
 | `register_device` | POST | `customer/notification_centre/device` | `token` |
 
-#### `client.recordings`
-
-| Method | HTTP | Path | Required fields |
-| --- | --- | --- | --- |
-| `get_recording_settings` | POST | `customer/recordsettings` | `meeting_id` |
-| `list_recordings` | POST | `customer/videorecordinglist` | — |
-| `delete_recording` | POST | `customer/deleterecording` | `recording_id` |
-| `get_recording` | POST | `customer/getsinglerecording` | `recording_id` |
-| `list_transcriptions` | POST | `customer/transcriptionslist` | — |
-| `view_transcription` | POST | `customer/viewtranscription` | `transcription_id` |
-| `get_transcription_quota` | POST | `customer/transcriptionquota` | — |
-
 #### `client.storage`
 
 | Method | HTTP | Path | Required fields |
 | --- | --- | --- | --- |
-| `get_live_stream_settings` | POST | `customer/livestreamsettings` | `meeting_id` |
 | `save_live_stream_settings` | POST | `customer/savelivestreamsettings` | — |
 | `save_default_live_stream_settings` | POST | `customer/default_livestream_settings` | — |
 | `save_dropbox_token` | POST | `customer/savedropboxtoken` | `dropbox_token`, `expires`, `meeting_id`, `refresh_token` |
@@ -338,6 +320,17 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | `save_default_storage` | POST | `customer/save_default_storage` | `default_recording_storage` |
 | `one_drive_auth` | POST | `customer/onedriveauth` | `code`, `code_verifier`, `grant_type`, `redirect_uri`, `refresh_token` |
 | `logout_cloud_providers` | POST | `customer/logoutCloudProviders` | `provider` |
+
+#### `client.recordings`
+
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `list_recordings` | POST | `customer/videorecordinglist` | — |
+| `delete_recording` | POST | `customer/deleterecording` | `recording_id` |
+| `get_recording` | POST | `customer/getsinglerecording` | `recording_id` |
+| `list_transcriptions` | POST | `customer/transcriptionslist` | — |
+| `view_transcription` | POST | `customer/viewtranscription` | `transcription_id` |
+| `get_transcription_quota` | POST | `customer/transcriptionquota` | — |
 
 #### `client.analytics`
 
@@ -360,18 +353,22 @@ All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test
 | `webinar_token` | POST | `webinar/token` | `room` |
 | `create_registrant` | POST | `webinar/registrants/create` | `room`, `email`, `first_name` |
 | `list_registrants` | POST | `webinar/registrants/list` | `room` |
-
+<!-- methods:end -->
 
 ### Running the tests
 
 ```bash
-pip install -e . pytest responses
+pip install -e ".[test]"
 pytest
 ```
 
 `tests/test_live.py` is an opt-in smoke test against a real account. It runs only when `MEETHOUR_CLIENT_ID`, `MEETHOUR_CLIENT_SECRET`, `MEETHOUR_USERNAME` and `MEETHOUR_PASSWORD` (and optionally `MEETHOUR_BASE_URL`) are set in the environment or in an uncommitted `.env` file, and it only calls read-only endpoints.
 
-To change the endpoint list, edit `spec/endpoints.json` and run `python tools/generate.py`.
+GitHub Actions (`.github/workflows/tests.yml`) runs the suite on Python 3.11 to 3.15, on Windows and macOS, against the oldest supported `requests`/`cryptography`, and checks that the wheel ships `py.typed`.
+
+To change the endpoint list, edit `spec/endpoints.json` and run `python tools/generate.py`; it regenerates the endpoint code and the method table above.
+
+Endpoints that only Meet Hour's own apps and conference servers use (sign-up, social login, SMS/email verification, moderator options, live participant counts, feature lists, recording and live-stream settings lookups) are private and not part of this SDK.
 
 
 ### Join Meeting via Javascript SDK

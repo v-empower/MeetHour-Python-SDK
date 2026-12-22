@@ -1,30 +1,43 @@
-[tool.poetry]
+[project]
 name = "pymeethour"
 version = "1.1.0"
 description = "Meet Hour is video conferencing solution with End to End Encrypted and many other features such as lobby mode, Donor box & Click&Pledge Connect for fundraising, Video call recording, Youtube Live Stream etc"
-authors = ["Meet Hour <hello@meethour.io>"]
+authors = [{ name = "Meet Hour", email = "hello@meethour.io" }]
 readme = "README.md"
-homepage = "https://github.com/v-empower/MeetHour-Python-SDK"
-packages = [{ include = "pymeethour", from = "src" }]
-include = ["src/pymeethour/py.typed"]
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.23.0",
+    "cryptography>=43.0.1",
+]
 classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Operating System :: OS Independent",
     "Typing :: Typed",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.7"
-requests = "^2.23.0"
-cryptography = "^43.0.1"
+[project.optional-dependencies]
+test = ["pytest>=7.1", "responses>=0.23"]
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.1"
-responses = ">=0.23"
-black = "^22.6"
+[project.urls]
+Homepage = "https://github.com/v-empower/MeetHour-Python-SDK"
+Repository = "https://github.com/v-empower/MeetHour-Python-SDK"
+Changelog = "https://github.com/v-empower/MeetHour-Python-SDK/blob/master/CHANGELOG.md"
+
+[tool.poetry]
+packages = [{ include = "pymeethour", from = "src" }]
+include = ["src/pymeethour/py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
+requires = ["poetry-core>=2.0.0"]
 build-backend = "poetry.core.masonry.api"

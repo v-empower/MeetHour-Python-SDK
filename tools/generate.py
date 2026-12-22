@@ -8,6 +8,7 @@ Writes:
     src/pymeethour/_catalogue.py  endpoint table used at runtime
     src/pymeethour/_modules.py    module classes, flat methods and module accessors
     src/pymeethour/models.py      dataclass request types, one per endpoint
+    README.md                     method table between the methods:start/end markers
 
 Never edit those three files by hand: change the spec and run this script.
 """
@@ -241,8 +242,38 @@ RequestData = Optional[Union[Mapping[str, Any], RequestModel, Any]]
     return "".join(parts).replace("'", '"')
 
 
+def gen_readme_table(spec):
+    by_module = {}
+    for ep in spec["endpoints"]:
+        by_module.setdefault(ep["module"], []).append(ep)
+    out = []
+    for module, eps in by_module.items():
+        out.append("#### `client.{}`\n".format(module))
+        out.append("| Method | HTTP | Path | Required fields |")
+        out.append("| --- | --- | --- | --- |")
+        for ep in eps:
+            path = ep["path"] if ep["versioned"] else "/" + ep["path"]
+            req = ", ".join("`{}`".format(f) for f in ep["required"]) or "—"
+            out.append("| `{}` | {} | `{}`{} | {} |".format(
+                snake(ep["name"]), ep["http"], path, "" if ep["auth"] else " 🔓", req))
+        out.append("")
+    return "\n".join(out)
+
+
+def update_readme(spec):
+    path = os.path.join(ROOT, "README.md")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    start, end = "<!-- methods:start -->", "<!-- methods:end -->"
+    a, b = text.index(start) + len(start), text.index(end)
+    text = text[:a] + "\n" + gen_readme_table(spec) + text[b:]
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print("updated README.md method table")
+
+
 def main():
-    with open(SPEC) as fh:
+    with open(SPEC, encoding="utf-8") as fh:
         spec = json.load(fh)
     outputs = {
         "_catalogue.py": gen_catalogue(spec),
@@ -250,9 +281,10 @@ def main():
         "models.py": gen_models(spec),
     }
     for filename, text in outputs.items():
-        with open(os.path.join(PKG, filename), "w") as fh:
+        with open(os.path.join(PKG, filename), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         print("wrote src/pymeethour/" + filename)
+    update_readme(spec)
 
 
 if __name__ == "__main__":
