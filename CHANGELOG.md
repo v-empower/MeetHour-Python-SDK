@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.1.0 - 2026-12-22
+
+### Added
+- `MeetHourClient`, covering all 111 public v1.2 endpoints (plus the v1.3 meeting analytics endpoint), grouped by module (`client.meetings`, `client.contacts`, `client.webinars`, ...) and as flat methods.
+- Client options: `base_url`, `api_version`, `timeout`, `access_token`, `client_id`/`client_secret`/`refresh_token`, `auto_refresh`, `session`, `user_agent`. All state is per instance.
+- Auto-refresh: on HTTP 401 the client refreshes the token once and retries once, when it has a refresh token and client credentials.
+- Client-side required-field checks (`MeetHourValidationError`); unknown keys are passed through.
+- `MeetHourApiError` (`status`, `code`, `message`, `errors`, `body`) for HTTP ≥ 400 and for `"success": false`; `MeetHourNetworkError` for transport failures.
+- `pymeethour.models`: a dataclass request type per endpoint.
+- Webhooks: `verify_signature(raw_body, signature, secret)` (HMAC-SHA256, constant-time) and `parse_event(raw_body)`.
+- `spec/endpoints.json`, `tools/generate.py`, and a pytest suite (catalogue coverage, URL building, headers, errors, auto-refresh, webhooks, legacy API, opt-in live smoke test).
+- `py.typed` and type hints.
+
+### Changed
+- `MHApiService` is now a deprecated subclass of `MeetHourClient`; its 1.0.x methods keep their signatures. On it, `contacts` stays the 1.0.x method and the contacts module is `contacts_module`.
+- Errors raise instead of being printed with `None` returned.
+- The base URL is per instance instead of the hard-coded class attribute.
+- Build backend moved to `poetry-core`.
+
+### Fixed
+- Forgot password posts to `/api/v1.2/forgotpassword`.
+
+### Removed
+- Committed `.DS_Store` files (now ignored).

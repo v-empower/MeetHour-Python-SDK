@@ -1,0 +1,1841 @@
+{
+ "api_version": "v1.2",
+ "base_url": "https://api.meethour.io",
+ "generated_from": "MeetHour-Dashboard-Laravel routes/api.php (v1.2 group) + app/Http/Controllers/API/V1_2",
+ "endpoints": [
+  {
+   "module": "auth",
+   "name": "login",
+   "http": "POST",
+   "path": "oauth/token",
+   "versioned": false,
+   "path_params": [],
+   "required": [
+    "client_id",
+    "client_secret",
+    "username",
+    "password"
+   ],
+   "optional": [
+    "grant_type",
+    "scope"
+   ],
+   "auth": false
+  },
+  {
+   "module": "auth",
+   "name": "refreshToken",
+   "http": "POST",
+   "path": "oauth/token",
+   "versioned": false,
+   "path_params": [],
+   "required": [
+    "client_id",
+    "client_secret",
+    "refresh_token"
+   ],
+   "optional": [
+    "grant_type",
+    "scope"
+   ],
+   "auth": false
+  },
+  {
+   "module": "auth",
+   "name": "register",
+   "http": "POST",
+   "path": "register",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "country",
+    "country_code",
+    "email",
+    "mobile",
+    "name",
+    "password",
+    "timezone"
+   ],
+   "optional": [
+    "data",
+    "device_token",
+    "device_type",
+    "strip_details",
+    "subscription"
+   ],
+   "auth": false
+  },
+  {
+   "module": "auth",
+   "name": "socialLogin",
+   "http": "POST",
+   "path": "social_login",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "device_token",
+    "device_type",
+    "email",
+    "login_by",
+    "name",
+    "social_unique_id"
+   ],
+   "optional": [
+    "country",
+    "country_code",
+    "data",
+    "mobile",
+    "strip_details",
+    "subscription",
+    "timezone"
+   ],
+   "auth": false
+  },
+  {
+   "module": "meetings",
+   "name": "generateJwt",
+   "http": "POST",
+   "path": "getjwt",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "app_user_email",
+    "app_user_id",
+    "app_user_name",
+    "config",
+    "contact_id",
+    "is_host",
+    "role",
+    "ui_config"
+   ],
+   "auth": true
+  },
+  {
+   "module": "auth",
+   "name": "forgotPassword",
+   "http": "POST",
+   "path": "forgotpassword",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "client_id",
+    "client_secret",
+    "email"
+   ],
+   "optional": [],
+   "auth": false
+  },
+  {
+   "module": "account",
+   "name": "getUserDetailsFromToken",
+   "http": "GET",
+   "path": "userdetails",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "utility",
+   "name": "getCountries",
+   "http": "POST",
+   "path": "getCountrylist",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": false
+  },
+  {
+   "module": "utility",
+   "name": "getTimezones",
+   "http": "POST",
+   "path": "getTimezone",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": false
+  },
+  {
+   "module": "account",
+   "name": "getDashboard",
+   "http": "POST",
+   "path": "customer/dashboard",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "isEmailVerified",
+    "isEnabledForEmailVerification",
+    "isEnabledForSmsVerification",
+    "isEnabledForVerification",
+    "isSMSVerified",
+    "isSkipEnabledForEmailVerification",
+    "isSkipEnabledForSmsVerification",
+    "isSkipEnabledForVerification",
+    "max_livestreams_allowed",
+    "notifications_count",
+    "personal_meeting",
+    "summary_report",
+    "total_user_contacts",
+    "total_user_recordings"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "changePassword",
+   "http": "POST",
+   "path": "customer/changepassword",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "connewpwd",
+    "cpwd",
+    "newpwd"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "editProfile",
+   "http": "POST",
+   "path": "customer/editprofile",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "email",
+    "mobile",
+    "name"
+   ],
+   "optional": [
+    "country",
+    "country_code",
+    "gender",
+    "organization",
+    "picture",
+    "timezone"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "addContact",
+   "http": "POST",
+   "path": "customer/addcontact",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "email",
+    "firstname"
+   ],
+   "optional": [
+    "country_code",
+    "image",
+    "is_show_portal",
+    "lastname",
+    "phone",
+    "subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "editContact",
+   "http": "POST",
+   "path": "customer/editcontact",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "contact_id",
+    "email",
+    "firstname"
+   ],
+   "optional": [
+    "country_code",
+    "image",
+    "is_show_portal",
+    "lastname",
+    "phone"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "deleteContact",
+   "http": "POST",
+   "path": "customer/deletecontact",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "contact_id"
+   ],
+   "optional": [
+    "subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "addGroup",
+   "http": "POST",
+   "path": "customer/addgroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "name"
+   ],
+   "optional": [
+    "description",
+    "image",
+    "subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "editGroup",
+   "http": "POST",
+   "path": "customer/editgroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "group_id",
+    "name"
+   ],
+   "optional": [
+    "description",
+    "image"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "deleteGroup",
+   "http": "POST",
+   "path": "customer/deletegroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "group_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "listGroups",
+   "http": "POST",
+   "path": "customer/groups",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "listContacts",
+   "http": "POST",
+   "path": "customer/contacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "exclude_hosts",
+    "filter_by_subscription_id",
+    "from_user_id",
+    "group_id",
+    "limit",
+    "page"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "addContactToGroup",
+   "http": "POST",
+   "path": "customer/addcontacttogroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "contact_id",
+    "group_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "listGroupContacts",
+   "http": "POST",
+   "path": "customer/groupcontacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "group_id"
+   ],
+   "optional": [
+    "include_contacts",
+    "limit",
+    "page"
+   ],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "addHost",
+   "http": "POST",
+   "path": "customer/addhost",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "subscription_id",
+    "usercontact_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "editHost",
+   "http": "POST",
+   "path": "customer/edithost",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "host_id",
+    "usercontact_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "deleteHost",
+   "http": "POST",
+   "path": "customer/deletehost",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "host_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "listHosts",
+   "http": "POST",
+   "path": "customer/hosts",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "listHostPermissions",
+   "http": "POST",
+   "path": "customer/hostpermissions",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "saveHostPermissions",
+   "http": "POST",
+   "path": "customer/savehostpermissions",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "host_id"
+   ],
+   "optional": [
+    "config_settings",
+    "create_contact",
+    "developer_settings",
+    "get_all_analytics",
+    "get_all_contacts",
+    "get_all_invoices",
+    "get_all_recordings",
+    "get_own_analytics",
+    "get_own_contacts",
+    "get_own_invoice",
+    "get_own_recordings",
+    "theme_settings",
+    "ui_settings"
+   ],
+   "auth": true
+  },
+  {
+   "module": "hosts",
+   "name": "getHostPermissions",
+   "http": "POST",
+   "path": "customer/gethostpermissions",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "host_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "getUserDetails",
+   "http": "POST",
+   "path": "customer/user_details",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "client_subscription_id",
+    "current_client_id",
+    "meeting_id",
+    "strip_details",
+    "subscription"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "setThemeMode",
+   "http": "POST",
+   "path": "customer/theme_mode",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "theme_mode"
+   ],
+   "optional": [
+    "data"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "getParallelMeetings",
+   "http": "POST",
+   "path": "customer/parallelmeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "upcomingMeetings",
+   "http": "POST",
+   "path": "meeting/upcomingmeetings",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "page",
+    "show_all"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "completedMeetings",
+   "http": "POST",
+   "path": "meeting/completedmeetings",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "page",
+    "show_all"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "missedMeetings",
+   "http": "POST",
+   "path": "meeting/missedmeetings",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "page",
+    "show_all"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "personalRoom",
+   "http": "POST",
+   "path": "meeting/personalroom",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "deleteMeeting",
+   "http": "POST",
+   "path": "meeting/deletemeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "occurrence_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "searchContacts",
+   "http": "POST",
+   "path": "meeting/getContactSearch",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "search_string"
+   ],
+   "optional": [
+    "filter_by_subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "removeAttendee",
+   "http": "POST",
+   "path": "meeting/removeAttendeeMeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "scheduleMeeting",
+   "http": "POST",
+   "path": "meeting/schedulemeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "duration_hr",
+    "duration_min",
+    "meeting_date",
+    "meeting_meridiem",
+    "meeting_name",
+    "meeting_time",
+    "passcode",
+    "timezone"
+   ],
+   "optional": [
+    "additional_webinar_fields",
+    "agenda",
+    "allow_join_before",
+    "attend",
+    "client_app_meeting",
+    "default_recording_storage",
+    "enable_pre_registration",
+    "enable_visitors_mode",
+    "endBy",
+    "end_date_time",
+    "end_times",
+    "ghostusers",
+    "groups",
+    "hostusers",
+    "instructions",
+    "is_recurring",
+    "is_show_portal",
+    "live_stream_settings",
+    "meeting_agenda",
+    "meeting_id",
+    "meeting_image",
+    "meeting_settings",
+    "meeting_topic",
+    "monthlyBy",
+    "monthlyByDay",
+    "monthlyByWeekday",
+    "monthlyByWeekdayIndex",
+    "montlyByWeekday",
+    "montlyByWeekdayIndex",
+    "options",
+    "recurring_type",
+    "repeat_interval",
+    "send_calendar_invite",
+    "show_in_portal",
+    "subscription_id",
+    "visitors_auto_promote",
+    "visitors_toggle_mode",
+    "weeklyWeekDays"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "editMeeting",
+   "http": "POST",
+   "path": "meeting/editmeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "duration_hr",
+    "duration_min",
+    "meeting_date",
+    "meeting_id",
+    "meeting_meridiem",
+    "meeting_time",
+    "timezone"
+   ],
+   "optional": [
+    "additional_webinar_fields",
+    "agenda",
+    "allow_join_before",
+    "allow_join_before_host",
+    "attend",
+    "default_recording_storage",
+    "enable_pre_registration",
+    "enable_visitors_mode",
+    "endBy",
+    "end_date_time",
+    "end_times",
+    "ghostusers",
+    "groups",
+    "hostusers",
+    "instructions",
+    "is_recurring",
+    "is_show_portal",
+    "live_stream_settings",
+    "meeting_agenda",
+    "meeting_name",
+    "meeting_settings",
+    "meeting_topic",
+    "monthlyBy",
+    "monthlyByDay",
+    "montlyByWeekday",
+    "montlyByWeekdayIndex",
+    "old_attend",
+    "options",
+    "passcode",
+    "recipientUpdateChoice",
+    "recurring_type",
+    "repeat_interval",
+    "send_calendar_invite",
+    "show_in_portal",
+    "subscription_id",
+    "visitors_auto_promote",
+    "visitors_toggle_mode",
+    "weeklyWeekDays"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "viewMeeting",
+   "http": "POST",
+   "path": "meeting/viewmeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "mySubscription",
+   "http": "POST",
+   "path": "subscription/mysubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "cancelSubscription",
+   "http": "POST",
+   "path": "subscription/cancelSubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "cancel_type"
+   ],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "resumeSubscription",
+   "http": "POST",
+   "path": "subscription/resumeSubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "refundPreview",
+   "http": "POST",
+   "path": "subscription/refundPreview",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "pauseSubscription",
+   "http": "POST",
+   "path": "subscription/pauseSubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "months"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "cancelScheduledChange",
+   "http": "POST",
+   "path": "subscription/cancelScheduledChange",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "updateLicenceQuantity",
+   "http": "POST",
+   "path": "subscription/updateLicenceQty",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "qty"
+   ],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "updateSubscription",
+   "http": "POST",
+   "path": "subscription/updateSubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "totalParticipants",
+   "http": "POST",
+   "path": "meeting/totalparticipants",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "meeting_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "getCurrentSubscriptionFeatures",
+   "http": "POST",
+   "path": "customer/currentSubscriptionFeatures",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "notifications",
+   "name": "saveNotificationSettings",
+   "http": "POST",
+   "path": "customer/notifications",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "email_notification",
+    "participant_notify_email",
+    "push_notification",
+    "sms_notification"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "getRecordingSettings",
+   "http": "POST",
+   "path": "customer/recordsettings",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "filter_by"
+   ],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "getLiveStreamSettings",
+   "http": "POST",
+   "path": "customer/livestreamsettings",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "saveLiveStreamSettings",
+   "http": "POST",
+   "path": "customer/savelivestreamsettings",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "customrtmp_stream_key",
+    "customrtmps_stream_key",
+    "facebook_stream_key",
+    "instagram_stream_key",
+    "linkedin_stream_key",
+    "meethour_recording",
+    "twich_stream_key",
+    "vimeo_stream_key",
+    "youtube_stream_key"
+   ],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "saveDefaultLiveStreamSettings",
+   "http": "POST",
+   "path": "customer/default_livestream_settings",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "saveDropboxToken",
+   "http": "POST",
+   "path": "customer/savedropboxtoken",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "dropbox_token",
+    "expires",
+    "meeting_id",
+    "refresh_token"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "saveOneDriveToken",
+   "http": "POST",
+   "path": "customer/saveonedrivetoken",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "expires_in",
+    "meeting_id",
+    "onedrive_token",
+    "refresh_token"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "moderatorOptions",
+   "http": "POST",
+   "path": "meeting/moderatoroptions",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "ALLOW_GUEST",
+    "ALLOW_JOIN_BEFORE_HOST",
+    "AUTO_CAPTION_ON_RECORDING",
+    "AUTO_START_LIVESTREAMING",
+    "AUTO_START_RECORDING",
+    "AUTO_START_TRANSCRIBE",
+    "BREAKOUT_ROOMS_ALLOWED",
+    "CHAT_PRESERVE",
+    "CHAT_RESTORE",
+    "CP_CONNECT",
+    "DISABLE_JOIN_LEAVE_NOTIFICATIONS",
+    "DISABLE_SCREEN_SHARING_FOR_GUEST",
+    "DONOR_BOX",
+    "ENABLE_BREAKOUT_ROOMS",
+    "ENABLE_EMBEED_MEETING",
+    "ENABLE_LIVESTREAM",
+    "ENABLE_LOBBY",
+    "ENABLE_RECORDING",
+    "ENABLE_TRANSCRIPTION_MODE",
+    "ENABLE_VISITORS_MODE",
+    "FOCUS_MODE",
+    "FORCE_MUTE_PARTICIPANTS",
+    "FORCE_VIDEO_MUTE_PARTICIPANTS",
+    "HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE",
+    "JOIN_ANYTIME",
+    "LIVEPAD",
+    "MUTE_PARTICIPANTS",
+    "RECORDING_CONSENT_DIALOG",
+    "TRANSCRIPTION_QUOTA_EXCEEDED",
+    "VIDEO_MUTE_PARTICIPANTS",
+    "VISITORS_AUTO_PROMOTE",
+    "VISITORS_TOGGLE_MODE",
+    "WHITE_BOARD",
+    "disabledSounds"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "archiveMeeting",
+   "http": "POST",
+   "path": "meeting/archivemeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "id"
+   ],
+   "optional": [
+    "meeting_id",
+    "send_calendar_invite"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "archivedMeetings",
+   "http": "POST",
+   "path": "meeting/archivmeetinglist",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "page",
+    "show_all"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "editPersonalMeeting",
+   "http": "POST",
+   "path": "meeting/editpersonal_meeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "id",
+    "meeting_description",
+    "meeting_id",
+    "meeting_name",
+    "meeting_password"
+   ],
+   "optional": [
+    "ALLOW_JOIN_BEFORE_HOST",
+    "allow_join_before_host",
+    "click_pledge_connect",
+    "donor_box_donation",
+    "enable_breakout_rooms",
+    "enable_focus_mode",
+    "enable_livestream",
+    "enable_loby",
+    "enable_meeting_transcriptions",
+    "enable_recording",
+    "livepad",
+    "preserve_chat_in_meeting",
+    "restore_chat_in_meeting",
+    "white_board"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "cancelMeeting",
+   "http": "POST",
+   "path": "meeting/cancelmeeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "occurrence_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "updateOccurrence",
+   "http": "POST",
+   "path": "meeting/update-occurrence",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_date",
+    "meeting_id",
+    "meeting_meridiem",
+    "meeting_time",
+    "occurrence_id",
+    "timezone"
+   ],
+   "optional": [
+    "recipientUpdateChoice"
+   ],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "deleteOccurrence",
+   "http": "POST",
+   "path": "meeting/delete-meeting-occurrence",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "meeting_id",
+    "occurrence_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "listRecordings",
+   "http": "POST",
+   "path": "customer/videorecordinglist",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by",
+    "filter_by_subscription_id",
+    "limit",
+    "meeting_id",
+    "page"
+   ],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "deleteRecording",
+   "http": "POST",
+   "path": "customer/deleterecording",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "recording_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "convertToFreeAccount",
+   "http": "POST",
+   "path": "customer/convert_to_free_account",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "saveDefaultStorage",
+   "http": "POST",
+   "path": "customer/save_default_storage",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "default_recording_storage"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "addContactsToGroup",
+   "http": "POST",
+   "path": "customer/addmultiplecontactstogroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "contact_id",
+    "group_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "removeContactsFromGroup",
+   "http": "POST",
+   "path": "customer/removemultiplecontactsfromgroup",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "contact_id",
+    "group_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "importGroupContacts",
+   "http": "POST",
+   "path": "customer/importgroupcontacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "group_id"
+   ],
+   "optional": [
+    "contacts",
+    "csv",
+    "subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "getAvailableFeatures",
+   "http": "POST",
+   "path": "customer/available_features",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "deleteAccount",
+   "http": "POST",
+   "path": "customer/delete_account",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "email"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "getRecording",
+   "http": "POST",
+   "path": "customer/getsinglerecording",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "recording_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "sendEmailVerification",
+   "http": "POST",
+   "path": "customer/sendemailverification",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "sendSmsVerificationCode",
+   "http": "POST",
+   "path": "customer/sendsmsverificationcode",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "country_code",
+    "mobile"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "verifySmsVerificationCode",
+   "http": "POST",
+   "path": "customer/verifysmsverificationcode",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "verification_code"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "analytics",
+   "name": "listAnalytics",
+   "http": "POST",
+   "path": "customer/analytics",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "meeting_id",
+    "page"
+   ],
+   "auth": true
+  },
+  {
+   "module": "notifications",
+   "name": "notificationCentre",
+   "http": "POST",
+   "path": "customer/notification_centre",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "limit",
+    "page",
+    "unread_only"
+   ],
+   "auth": true
+  },
+  {
+   "module": "notifications",
+   "name": "markNotificationsRead",
+   "http": "POST",
+   "path": "customer/notification_centre/read",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "ids"
+   ],
+   "optional": [
+    "all"
+   ],
+   "auth": true
+  },
+  {
+   "module": "notifications",
+   "name": "registerDevice",
+   "http": "POST",
+   "path": "customer/notification_centre/device",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "token"
+   ],
+   "optional": [
+    "app_version",
+    "platform"
+   ],
+   "auth": true
+  },
+  {
+   "module": "analytics",
+   "name": "usageAnalytics",
+   "http": "POST",
+   "path": "customer/usage_analytics",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "from_date",
+    "timezone",
+    "to_date"
+   ],
+   "auth": true
+  },
+  {
+   "module": "analytics",
+   "name": "meetingAnalytics",
+   "http": "POST",
+   "path": "customer/meeting_analytics",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "date"
+   ],
+   "auth": true
+  },
+  {
+   "module": "analytics",
+   "name": "meetingFeedback",
+   "http": "POST",
+   "path": "customer/meeting_feedback",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "comment",
+    "comments_total",
+    "data",
+    "date",
+    "dates",
+    "from_date",
+    "limit",
+    "meeting_id",
+    "origin",
+    "page",
+    "participants",
+    "rating",
+    "ratings",
+    "summary",
+    "to_date"
+   ],
+   "auth": true
+  },
+  {
+   "module": "utility",
+   "name": "getAllFeatures",
+   "http": "POST",
+   "path": "all-features",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": false
+  },
+  {
+   "module": "recordings",
+   "name": "listTranscriptions",
+   "http": "POST",
+   "path": "customer/transcriptionslist",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "filter_by_subscription_id",
+    "limit",
+    "meeting_id",
+    "page"
+   ],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "viewTranscription",
+   "http": "POST",
+   "path": "customer/viewtranscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "transcription_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "recordings",
+   "name": "getTranscriptionQuota",
+   "http": "POST",
+   "path": "customer/transcriptionquota",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "current_subcription_plan",
+    "price",
+    "total_host_accounts"
+   ],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "saveLanguagePreference",
+   "http": "POST",
+   "path": "customer/save_language_preference",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "language"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "getLanguages",
+   "http": "POST",
+   "path": "customer/getLanguages",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "listUserSubscriptions",
+   "http": "POST",
+   "path": "customer/list_user_subcriptions",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "client_subscription_id",
+    "current_client_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "switchSubscription",
+   "http": "POST",
+   "path": "customer/switch-subscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "subscription_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "changeMeetingSubscription",
+   "http": "POST",
+   "path": "meeting/changeSubscription",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id",
+    "subscription_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "subscriptions",
+   "name": "defaultSubscriptionMeetingInvitation",
+   "http": "POST",
+   "path": "customer/default-subscription-meeting-invitation",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "subscription_id"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "meetings",
+   "name": "addParticipants",
+   "http": "POST",
+   "path": "meeting/add-participants-to-meeting",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "meeting_id",
+    "participants"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "copyContacts",
+   "http": "POST",
+   "path": "customer/copymultiplecontacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "contact_list_copy",
+    "copy_subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "moveContacts",
+   "http": "POST",
+   "path": "customer/movemultiplecontacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "contact_list_move",
+    "move_subscription_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "contacts",
+   "name": "assignContacts",
+   "http": "POST",
+   "path": "customer/assign_contacts",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [
+    "all_contacts",
+    "contact_list",
+    "from_user_id",
+    "to_user_id"
+   ],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "oneDriveAuth",
+   "http": "POST",
+   "path": "customer/onedriveauth",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "code",
+    "code_verifier",
+    "grant_type",
+    "redirect_uri",
+    "refresh_token"
+   ],
+   "optional": [
+    "scope"
+   ],
+   "auth": true
+  },
+  {
+   "module": "storage",
+   "name": "logoutCloudProviders",
+   "http": "POST",
+   "path": "customer/logoutCloudProviders",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "provider"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "account",
+   "name": "saveVoiceClonePreference",
+   "http": "POST",
+   "path": "customer/saveVoiceClonepreference",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "voiceClone"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "scheduleWebinar",
+   "http": "POST",
+   "path": "webinar/schedule",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "startAt",
+    "endAt"
+   ],
+   "optional": [
+    "room",
+    "meeting_id",
+    "topic",
+    "title",
+    "agenda",
+    "passcode",
+    "timezone",
+    "options",
+    "people",
+    "setup",
+    "visitorsToggleMode",
+    "videoSource",
+    "videoUrl",
+    "videoSecureId",
+    "durationSec",
+    "loop",
+    "waitingText",
+    "waitingVideoUrl",
+    "breakText",
+    "breakVideoUrl"
+   ],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "viewWebinar",
+   "http": "POST",
+   "path": "webinar/view",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "room"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "listWebinars",
+   "http": "POST",
+   "path": "webinar/list",
+   "versioned": true,
+   "path_params": [],
+   "required": [],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "deleteWebinar",
+   "http": "POST",
+   "path": "webinar/delete",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "room"
+   ],
+   "optional": [],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "webinarToken",
+   "http": "POST",
+   "path": "webinar/token",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "room"
+   ],
+   "optional": [
+    "role",
+    "name",
+    "email",
+    "user_id",
+    "initial_destination"
+   ],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "createRegistrant",
+   "http": "POST",
+   "path": "webinar/registrants/create",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "room",
+    "email",
+    "first_name"
+   ],
+   "optional": [
+    "last_name",
+    "phone",
+    "org",
+    "job_title",
+    "country",
+    "answers"
+   ],
+   "auth": true
+  },
+  {
+   "module": "webinars",
+   "name": "listRegistrants",
+   "http": "POST",
+   "path": "webinar/registrants/list",
+   "versioned": true,
+   "path_params": [],
+   "required": [
+    "room"
+   ],
+   "optional": [
+    "search",
+    "limit",
+    "offset"
+   ],
+   "auth": true
+  },
+  {
+   "module": "analytics",
+   "name": "meetingAnalyticsV13",
+   "http": "POST",
+   "path": "api/v1.3/customer/meeting_analytics",
+   "versioned": false,
+   "path_params": [],
+   "required": [
+    "meeting_id"
+   ],
+   "optional": [
+    "date"
+   ],
+   "auth": true
+  }
+ ],
+ "notes": [
+  "Versioned paths are relative to {base_url}/api/{api_version}/; unversioned ones to {base_url}/.",
+  "Every authenticated call sends Authorization: Bearer <access_token> and a JSON body.",
+  "Conference reservation (POST/GET/DELETE /conference) is Prosody-only and is not part of the SDKs."
+ ]
+}

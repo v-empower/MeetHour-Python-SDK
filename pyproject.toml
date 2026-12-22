@@ -1,20 +1,30 @@
 [tool.poetry]
 name = "pymeethour"
-version = "1.0.2"
+version = "1.1.0"
 description = "Meet Hour is video conferencing solution with End to End Encrypted and many other features such as lobby mode, Donor box & Click&Pledge Connect for fundraising, Video call recording, Youtube Live Stream etc"
 authors = ["Meet Hour <hello@meethour.io>"]
-readme='README.md'
-homepage='https://github.com/v-empower/MeetHour-Python-SDK'
+readme = "README.md"
+homepage = "https://github.com/v-empower/MeetHour-Python-SDK"
+packages = [{ include = "pymeethour", from = "src" }]
+include = ["src/pymeethour/py.typed"]
+classifiers = [
+    "Typing :: Typed",
+]
 
 [tool.poetry.dependencies]
 python = "^3.7"
 requests = "^2.23.0"
 cryptography = "^43.0.1"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 pytest = "^7.1"
+responses = ">=0.23"
 black = "^22.6"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
 [build-system]
-requires = ["poetry>=0.12"]
-build-backend = "poetry.masonry.api"
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

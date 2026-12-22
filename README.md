@@ -44,286 +44,335 @@ Using [poetry](https://python-poetry.org/):
 
 `poetry add pymeethour`
 
-### API Usage
+### Quick start
 
-Provide your credentials in the constructor of Login object and hit the login api to get your access token. Which will further be used for making rest of the api calls.
+```python
+from pymeethour import MeetHourClient, MeetHourApiError
 
+client = MeetHourClient(
+    client_id="<CLIENT_ID>",          # Developer plan credentials from https://portal.meethour.io
+    client_secret="<CLIENT_SECRET>",
+)
+
+# Stores the access token (and refresh token) on the client.
+client.login(username="you@example.com", password="<PASSWORD>")
+
+meeting = client.meetings.schedule_meeting(
+    meeting_name="Weekly sync",
+    passcode="123456",
+    meeting_date="25-12-2026",
+    meeting_time="10:00",
+    meeting_meridiem="AM",
+    duration_hr=1,
+    duration_min=0,
+    timezone="UTC",
+)
+meeting_id = meeting["data"]["meeting_id"]
+
+details = client.meetings.view_meeting(meeting_id=meeting_id)
+jwt = client.meetings.generate_jwt(meeting_id=meeting_id)["jwt"]
+
+try:
+    client.contacts.add_contact(email="guest@example.com", firstname="Guest")
+except MeetHourApiError as err:
+    print(err.status, err.code, err.message, err.errors)
 ```
-from flask import Flask, render_template_string
-from pymeethour.type import LoginType, ScheduleMeetingType, ViewMeetings, GenerateJwtType
-from pymeethour.services import apiServices as apiServices
+
+Every endpoint is reachable two ways: grouped by module (`client.meetings.schedule_meeting(...)`) and flat on the client (`client.schedule_meeting(...)`). Each method takes a dict, a dataclass from `pymeethour.models`, keyword arguments, or a mix (keyword arguments win), and returns the decoded JSON response. Keys the SDK does not know are sent as-is, so new server fields work without an SDK release. Any endpoint can also be called by its catalogue name: `client.call("scheduleMeeting", {...})`.
+
+### Client options
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `access_token` | `None` | Bearer token; `login()` and `refresh_token()` set it. Read or set it as `client.access_token`. |
+| `base_url` | `https://api.meethour.io` | API host. |
+| `api_version` | `v1.2` | Used for versioned endpoints: `{base_url}/api/{api_version}/{path}`. Unversioned ones (`oauth/token`, `api/v1.3/...`) go to `{base_url}/{path}`. |
+| `timeout` | `30` | Seconds. |
+| `client_id`, `client_secret` | `None` | Filled into `login`, `refresh_token` and `forgot_password` when you leave them out; needed for auto-refresh. |
+| `refresh_token` | `None` | Stored refresh token (`client.stored_refresh_token`); `login()` stores it for you. |
+| `auto_refresh` | `True` | On HTTP 401, with a refresh token and client credentials, refresh once and retry once. |
+| `session` | new `requests.Session` | Any object with `request(method, url, **kwargs)`; handy for proxies, retries and tests. |
+| `user_agent` | `meethour-python-sdk/<version>` | |
+
+All state is per instance, so several clients (different hosts, accounts or tokens) can run side by side.
+
+### Errors
+
+| Exception | When |
+| --- | --- |
+| `MeetHourValidationError` (a `ValueError`) | Required fields are missing; raised before anything is sent. `err.missing` lists them. |
+| `MeetHourApiError` | HTTP status ≥ 400, or HTTP 200 with `"success": false`. Has `status`, `code`, `message`, `errors`, `body`. |
+| `MeetHourNetworkError` | The request could not be made (DNS, connection, timeout, TLS). `err.cause` is the original exception. |
+
+All three derive from `MeetHourError`.
+
+### Request types
+
+`pymeethour.models` has a dataclass per endpoint, named after it (`ScheduleMeetingRequest`, `CreateRegistrantRequest`, ...). Required fields are positional; optional ones default to `None` and are not sent; `extra={...}` adds keys the dataclass does not have yet.
+
+```python
+from pymeethour.models import ScheduleWebinarRequest
+
+client.webinars.schedule_webinar(ScheduleWebinarRequest(
+    startAt="2026-12-30T15:00:00Z", endAt="2026-12-30T16:00:00Z", title="Launch",
+))
+```
+
+The 1.0.x classes in `pymeethour.type` still work wherever a request is accepted.
+
+### Webhooks ([Documentation](https://docs.v-empower.com/docs/MeetHour-API/l1w139chzqcpp-meethour-webhooks))
+
+Meet Hour signs every delivery with an HMAC-SHA256 hex digest of the raw body, keyed with your signing secret (https://portal.meethour.io/customer/webhooksettings), in the `X-Signature` header.
+
+```python
+from flask import Flask, request, abort
+from pymeethour import verify_signature, parse_event
 
 app = Flask(__name__)
-app.secret_key = "qwerty"
+SIGNING_SECRET = "<Signing secret>"
 
-CLIENT_ID=''
-CLIENT_SECRET=''
-GRANT_TYPE=''
-EMAIL=''
-PASSWORD=''
-API_KEY=''
-API_RELEASE='v2.4.6'
-CONFERENCE_URL='meethour.io'
+@app.post("/webhooks/meethour")
+def meethour_webhook():
+    raw = request.get_data()  # the raw bytes, before any JSON decoding
+    if not verify_signature(raw, request.headers.get("X-Signature"), SIGNING_SECRET):
+        abort(400)
+    event = parse_event(raw)  # event_type, event_id, timestamp, data
+    if event.event_type == "join_meeting":
+        ...
+    elif event.event_type == "exit_meeting":
+        ...
+    elif event.event_type == "save_meeting_recording":
+        ...
+    return {"ok": True}
+```
+
+`pymeethour.webhook.webhooks.WebhookHandler` from 1.0.x still works.
+
+### Upgrading from 1.0.x
+
+`MHApiService` is kept as a deprecated subclass of `MeetHourClient`. Its 1.0.x methods keep their signatures, so existing code runs unchanged:
+
+```python
+import pymeethour.services.apiServices as apiServices
+from pymeethour.type import LoginType, ViewMeetings
 
 apiservice = apiServices.MHApiService()
-
-@app.route('/', methods=['GET'])
-def usage():
-    loginBody = LoginType.LoginType(CLIENT_ID, CLIENT_SECRET, GRANT_TYPE, EMAIL, PASSWORD)
-    login_response = apiservice.login(loginBody)
-
-    scheduleMeetingBody= ScheduleMeetingType.ScheduleMeeting("Meeting Test", "123456", "10:00", "PM", "23-06-2030", "Asia/Kolkata")
-    schedule_meeting_response = apiservice.schedule_meeting(login_response.get('access_token'), scheduleMeetingBody)
-
-    viewMeetingBody = ViewMeetings.ViewMeeting(schedule_meeting_response.get('data').get('meeting_id'))
-    view_meetings_response = apiservice.view_meetings(login_response.get('access_token'), viewMeetingBody)
-
-    GenerateJWTBody = GenerateJwtType.GenerateJwt(view_meetings_response.get('meeting').get('meeting_id'))
-    generate_response = apiservice.generate_jwt(login_response.get('access_token'), GenerateJWTBody)
-
-    return render_template_string('<script type="text/javascript" src="https://api.meethour.io/libs/{{API_RELEASE}}/external_api.min.js?apiKey={{API_KEY}}"></script><div class="relative" id="conference-parent"></div><script type="text/javascript">try { const conferencePanel = document.createElement("div"); conferencePanel.setAttribute("id", "conference");conferencePanel.setAttribute("style", "height: 100%;");const meetingPanel = document.querySelector("#conference-parent");meetingPanel.appendChild(conferencePanel);var domain = "{{CONFERENCE_URL}}";var options = {roomName: "{{meeting_id}}", parentNode: document.querySelector("#conference"),jwt: "{{jwt_token}}",apiKey: "{{API_KEY}}",pcode: "{{pCode}}",interfaceConfigOverwrite: {applyMeetingSettings: true, disablePrejoinHeader: true,disablePrejoinFooter: true,SHOW_MEET_HOUR_WATERMARK: false,ENABLE_DESKTOP_DEEPLINK: false,HIDE_DEEP_LINKING_LOGO: true,MOBILE_APP_PROMO: false,ENABLE_MOBILE_BROWSER: true,},}; var api = new MeetHourExternalAPI(domain, options); } catch (error) { console.log(error); }</script>',
-        meeting_id = view_meetings_response.get('meeting').get('meeting_id'),
-        jwt_token=generate_response.get('jwt'),
-        pCode=view_meetings_response.get('meeting').get('pcode'),
-        API_KEY=API_KEY,
-        API_RELEASE=API_RELEASE,
-        CONFERENCE_URL=CONFERENCE_URL,
-    )
-if __name__ == '__main__':
-        app.run()
-
+token = apiservice.login(LoginType.LoginType(CLIENT_ID, CLIENT_SECRET, "password", EMAIL, PASSWORD))["access_token"]
+apiservice.view_meetings(token, ViewMeetings.ViewMeeting("MHR123"))
 ```
 
-### Webhooks Usage ([Documentation](https://docs.v-empower.com/docs/MeetHour-API/l1w139chzqcpp-meethour-webhooks))
+What changed:
 
-```
-from pymeethour.webhook import webhooks
-import pymeethour.services.apiServices as apiServices
+- Errors raise `MeetHourApiError` / `MeetHourNetworkError` instead of being printed with `None` returned. Wrap calls in `try/except` where you relied on `None`.
+- On `MHApiService`, `contacts` is still the 1.0.x method; the contacts module is `apiservice.contacts_module` (on `MeetHourClient` it is `client.contacts`).
+- Forgot password now posts to `/api/v1.2/forgotpassword`.
 
-from cryptography.hazmat.primitives import hashes, hmac as CryptoHMAC
-from cryptography.hazmat.backends import default_backend
-
-SECRET_KEY = '<Signing secret>' # Available on https://portal.meethour.io/customer/webhooksettings
-
-webhook_handler = webhooks.WebhookHandler(SECRET_KEY)
-
-@app.route('/webhooks', methods=['GET', 'POST'])
-def webhooks_start():
-
-        data = request.get_data(as_text=True)
-
-        # For Meet Hour
-        response = webhook_handler.handle_request(data, request.headers)
-
-        # Log the incoming data using WebhookHandler's log_data method
-        webhook_handler.log_data(request)
-
-        session['meethour_webhook'] = response
-
-        # Print server response (optional)
-        print(f"Server response: {response}")
-        return json.dumps(response), 200
-
-```
+| 1.0.x `MHApiService` method | 1.1 `MeetHourClient` method |
+| --- | --- |
+| `login(login_object)` | `login(...)` / `auth.login(...)` |
+| `refresh_token(token, obj)` | `refresh_token(...)` / `auth.refresh_token(...)` |
+| `add_contact(token, obj)` | `contacts.add_contact(...)` |
+| `contacts(token, obj)` | `contacts.list_contacts(...)` |
+| `edit_contact(token, obj)` | `contacts.edit_contact(...)` |
+| `schedule_meeting(token, obj)` | `meetings.schedule_meeting(...)` |
+| `edit_meeting(token, obj)` | `meetings.edit_meeting(...)` |
+| `view_meetings(token, obj)` | `meetings.view_meeting(...)` |
+| `upcoming_meetings(token, obj)` | `meetings.upcoming_meetings(...)` |
+| `completed_meetings(token, obj)` | `meetings.completed_meetings(...)` |
+| `missed_meetings(token, obj)` | `meetings.missed_meetings(...)` |
+| `archive_meetings(token, obj)` | `meetings.archive_meeting(...)` |
+| `generate_jwt(token, obj)` | `meetings.generate_jwt(...)` |
+| `recordings_list(token, obj)` | `recordings.list_recordings(...)` |
+| `time_zone(token, obj)` | `utility.get_timezones()` |
+| `user_details(token, obj)` | `account.get_user_details(...)` |
 
 ### API End Points Supported
 
-Important points:
-=> Instead of '{version}', you to pass our latest version whenever you call the given functions. Currently we are using v1.2 Same version applies to the below calls.
-=> In the token section, you need to pass the received access token which is received when login api is hit, for making further api calls.
-=> You can make API calls by passing required properties in the constructor. But, to meet special requirements you can set rest of the properties directly, according to your need. For more details go to https://docs.v-empower.com/docs/MeetHour-API then click on APIS section to get all the information related to each api call.
+All 111 public v1.2 endpoints. The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
 
-1. To Get Access Token Endpoint : => https://docs.v-empower.com/docs/MeetHour-API/a44a7d7669f91-user-login-get-access-token
+#### `client.auth`
 
-   ```
-        from meethour.type import LoginType
-        apiservice = apiServices.MHApiService()
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `login` | POST | `/oauth/token` 🔓 | `client_id`, `client_secret`, `username`, `password` |
+| `refresh_token` | POST | `/oauth/token` 🔓 | `client_id`, `client_secret`, `refresh_token` |
+| `register` | POST | `register` 🔓 | `country`, `country_code`, `email`, `mobile`, `name`, `password`, `timezone` |
+| `social_login` | POST | `social_login` 🔓 | `device_token`, `device_type`, `email`, `login_by`, `name`, `social_unique_id` |
+| `forgot_password` | POST | `forgotpassword` 🔓 | `client_id`, `client_secret`, `email` |
 
-        loginBody = LoginType.LoginType('CLIENT_ID', 'CLIENT_SECRET', 'GRANT_TYPE', 'EMAIL', 'PASSWORD') # pass values
-        login_response = apiservice.login(loginBody)
-        print(login_response)
+#### `client.meetings`
 
-   ```
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `generate_jwt` | POST | `getjwt` | `meeting_id` |
+| `upcoming_meetings` | POST | `meeting/upcomingmeetings` | — |
+| `completed_meetings` | POST | `meeting/completedmeetings` | — |
+| `missed_meetings` | POST | `meeting/missedmeetings` | — |
+| `personal_room` | POST | `meeting/personalroom` | — |
+| `delete_meeting` | POST | `meeting/deletemeeting` | `meeting_id` |
+| `remove_attendee` | POST | `meeting/removeAttendeeMeeting` | `id` |
+| `schedule_meeting` | POST | `meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
+| `edit_meeting` | POST | `meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
+| `view_meeting` | POST | `meeting/viewmeeting` | `meeting_id` |
+| `total_participants` | POST | `meeting/totalparticipants` | — |
+| `moderator_options` | POST | `meeting/moderatoroptions` | `meeting_id` |
+| `archive_meeting` | POST | `meeting/archivemeeting` | `id` |
+| `archived_meetings` | POST | `meeting/archivmeetinglist` | — |
+| `edit_personal_meeting` | POST | `meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
+| `cancel_meeting` | POST | `meeting/cancelmeeting` | `meeting_id` |
+| `update_occurrence` | POST | `meeting/update-occurrence` | `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `occurrence_id`, `timezone` |
+| `delete_occurrence` | POST | `meeting/delete-meeting-occurrence` | — |
+| `change_meeting_subscription` | POST | `meeting/changeSubscription` | `meeting_id`, `subscription_id` |
+| `add_participants` | POST | `meeting/add-participants-to-meeting` | `meeting_id`, `participants` |
 
-   => You have to pass respective values in the argument section. Hence, to get desired response.
+#### `client.account`
 
-2. To schedule a meeting: => https://docs.v-empower.com/docs/MeetHour-API/2de4b757a6312-meeting-schedule-meeting
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `get_user_details_from_token` | GET | `userdetails` | — |
+| `get_dashboard` | POST | `customer/dashboard` | — |
+| `change_password` | POST | `customer/changepassword` | `connewpwd`, `cpwd`, `newpwd` |
+| `edit_profile` | POST | `customer/editprofile` | `email`, `mobile`, `name` |
+| `get_user_details` | POST | `customer/user_details` | — |
+| `set_theme_mode` | POST | `customer/theme_mode` | `theme_mode` |
+| `get_parallel_meetings` | POST | `customer/parallelmeeting` | — |
+| `get_current_subscription_features` | POST | `customer/currentSubscriptionFeatures` | — |
+| `convert_to_free_account` | POST | `customer/convert_to_free_account` | — |
+| `get_available_features` | POST | `customer/available_features` | — |
+| `delete_account` | POST | `customer/delete_account` | `email` |
+| `send_email_verification` | POST | `customer/sendemailverification` | — |
+| `send_sms_verification_code` | POST | `customer/sendsmsverificationcode` | `country_code`, `mobile` |
+| `verify_sms_verification_code` | POST | `customer/verifysmsverificationcode` | `verification_code` |
+| `save_language_preference` | POST | `customer/save_language_preference` | `language` |
+| `get_languages` | POST | `customer/getLanguages` | — |
+| `save_voice_clone_preference` | POST | `customer/saveVoiceClonepreference` | `voiceClone` |
 
-   ```
-        from meethour.type import ScheduleMeetingType
-        apiservice = apiServices.MHApiService()
+#### `client.utility`
 
-        scheduleMeetingBody= ScheduleMeetingType.("Meeting Test", "123456", "10:00", "PM", "23-06-2030", "Asia/Kolkata")
-        schedule_meeting_response = apiservice.schedule_meeting(token, scheduleMeetingBody)
-        print(schedule_meeting_response)
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `get_countries` | POST | `getCountrylist` 🔓 | — |
+| `get_timezones` | POST | `getTimezone` 🔓 | — |
+| `get_all_features` | POST | `all-features` 🔓 | — |
 
-   ```
+#### `client.contacts`
 
-3. To Generate JWT Token Endpoint => https://docs.v-empower.com/docs/MeetHour-API/b7e3d0ab3906f-generate-jwt
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `add_contact` | POST | `customer/addcontact` | `email`, `firstname` |
+| `edit_contact` | POST | `customer/editcontact` | `contact_id`, `email`, `firstname` |
+| `delete_contact` | POST | `customer/deletecontact` | `contact_id` |
+| `add_group` | POST | `customer/addgroup` | `name` |
+| `edit_group` | POST | `customer/editgroup` | `group_id`, `name` |
+| `delete_group` | POST | `customer/deletegroup` | `group_id` |
+| `list_groups` | POST | `customer/groups` | — |
+| `list_contacts` | POST | `customer/contacts` | — |
+| `add_contact_to_group` | POST | `customer/addcontacttogroup` | `contact_id`, `group_id` |
+| `list_group_contacts` | POST | `customer/groupcontacts` | `group_id` |
+| `search_contacts` | POST | `meeting/getContactSearch` | `search_string` |
+| `add_contacts_to_group` | POST | `customer/addmultiplecontactstogroup` | `contact_id`, `group_id` |
+| `remove_contacts_from_group` | POST | `customer/removemultiplecontactsfromgroup` | `contact_id`, `group_id` |
+| `import_group_contacts` | POST | `customer/importgroupcontacts` | `group_id` |
+| `copy_contacts` | POST | `customer/copymultiplecontacts` | — |
+| `move_contacts` | POST | `customer/movemultiplecontacts` | — |
+| `assign_contacts` | POST | `customer/assign_contacts` | — |
 
-   ```
-        from meethour.type import GenerateJwtType
-        apiservice = apiServices.MHApiService()
+#### `client.hosts`
 
-        generateJwtBody= GenerateJwtType.GenerateJwt("meeting_id","contact_id") # pass values
-        generate_jwt_response = apiservice.generate_jwt(token, generateJwtBody)
-        print(generate_jwt_response)
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `add_host` | POST | `customer/addhost` | `subscription_id`, `usercontact_id` |
+| `edit_host` | POST | `customer/edithost` | `host_id`, `usercontact_id` |
+| `delete_host` | POST | `customer/deletehost` | `host_id` |
+| `list_hosts` | POST | `customer/hosts` | — |
+| `list_host_permissions` | POST | `customer/hostpermissions` | — |
+| `save_host_permissions` | POST | `customer/savehostpermissions` | `host_id` |
+| `get_host_permissions` | POST | `customer/gethostpermissions` | `host_id` |
 
-   ```
+#### `client.subscriptions`
 
-4. To fetch User Details: => https://docs.v-empower.com/docs/MeetHour-API/ff9d0e37d9191-user-details
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `my_subscription` | POST | `subscription/mysubscription` | — |
+| `cancel_subscription` | POST | `subscription/cancelSubscription` | — |
+| `resume_subscription` | POST | `subscription/resumeSubscription` | — |
+| `refund_preview` | POST | `subscription/refundPreview` | — |
+| `pause_subscription` | POST | `subscription/pauseSubscription` | `months` |
+| `cancel_scheduled_change` | POST | `subscription/cancelScheduledChange` | — |
+| `update_licence_quantity` | POST | `subscription/updateLicenceQty` | — |
+| `update_subscription` | POST | `subscription/updateSubscription` | — |
+| `list_user_subscriptions` | POST | `customer/list_user_subcriptions` | — |
+| `switch_subscription` | POST | `customer/switch-subscription` | `subscription_id` |
+| `default_subscription_meeting_invitation` | POST | `customer/default-subscription-meeting-invitation` | `subscription_id` |
 
-   ```
-        from meethour.type import user_details
-        apiservice = apiServices.MHApiService()
+#### `client.notifications`
 
-        userDetailsBody= user_details.user_details(0,0,0,0)
-        user_details_response = apiservice.user_details(token, userDetailsBody)
-        print(user_details_response)
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `save_notification_settings` | POST | `customer/notifications` | `email_notification`, `participant_notify_email`, `push_notification`, `sms_notification` |
+| `notification_centre` | POST | `customer/notification_centre` | — |
+| `mark_notifications_read` | POST | `customer/notification_centre/read` | `ids` |
+| `register_device` | POST | `customer/notification_centre/device` | `token` |
 
-   ```
+#### `client.recordings`
 
-5. To fetch access Token using Refresh Token: => https://docs.v-empower.com/docs/MeetHour-API/d851be1af9804-get-access-token-using-refresh-token
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `get_recording_settings` | POST | `customer/recordsettings` | `meeting_id` |
+| `list_recordings` | POST | `customer/videorecordinglist` | — |
+| `delete_recording` | POST | `customer/deleterecording` | `recording_id` |
+| `get_recording` | POST | `customer/getsinglerecording` | `recording_id` |
+| `list_transcriptions` | POST | `customer/transcriptionslist` | — |
+| `view_transcription` | POST | `customer/viewtranscription` | `transcription_id` |
+| `get_transcription_quota` | POST | `customer/transcriptionquota` | — |
 
+#### `client.storage`
+
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `get_live_stream_settings` | POST | `customer/livestreamsettings` | `meeting_id` |
+| `save_live_stream_settings` | POST | `customer/savelivestreamsettings` | — |
+| `save_default_live_stream_settings` | POST | `customer/default_livestream_settings` | — |
+| `save_dropbox_token` | POST | `customer/savedropboxtoken` | `dropbox_token`, `expires`, `meeting_id`, `refresh_token` |
+| `save_one_drive_token` | POST | `customer/saveonedrivetoken` | `expires_in`, `meeting_id`, `onedrive_token`, `refresh_token` |
+| `save_default_storage` | POST | `customer/save_default_storage` | `default_recording_storage` |
+| `one_drive_auth` | POST | `customer/onedriveauth` | `code`, `code_verifier`, `grant_type`, `redirect_uri`, `refresh_token` |
+| `logout_cloud_providers` | POST | `customer/logoutCloudProviders` | `provider` |
+
+#### `client.analytics`
+
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `list_analytics` | POST | `customer/analytics` | — |
+| `usage_analytics` | POST | `customer/usage_analytics` | — |
+| `meeting_analytics` | POST | `customer/meeting_analytics` | `meeting_id` |
+| `meeting_feedback` | POST | `customer/meeting_feedback` | — |
+| `meeting_analytics_v13` | POST | `/api/v1.3/customer/meeting_analytics` | `meeting_id` |
+
+#### `client.webinars`
+
+| Method | HTTP | Path | Required fields |
+| --- | --- | --- | --- |
+| `schedule_webinar` | POST | `webinar/schedule` | `startAt`, `endAt` |
+| `view_webinar` | POST | `webinar/view` | `room` |
+| `list_webinars` | POST | `webinar/list` | — |
+| `delete_webinar` | POST | `webinar/delete` | `room` |
+| `webinar_token` | POST | `webinar/token` | `room` |
+| `create_registrant` | POST | `webinar/registrants/create` | `room`, `email`, `first_name` |
+| `list_registrants` | POST | `webinar/registrants/list` | `room` |
+
+
+### Running the tests
+
+```bash
+pip install -e . pytest responses
+pytest
 ```
-    from meethour.type import RefreshToken
-    apiservice = apiServices.MHApiService()
 
-    refreshTokenBody= RefreshToken.RefreshToken('refresh_token','CLIENT_ID','CLIENT_SECRET','access_token') #pass values
-    refresh_token_response = apiservice.refresh_token(token, refreshTokenBody)
-    print(refresh_token_response)
+`tests/test_live.py` is an opt-in smoke test against a real account. It runs only when `MEETHOUR_CLIENT_ID`, `MEETHOUR_CLIENT_SECRET`, `MEETHOUR_USERNAME` and `MEETHOUR_PASSWORD` (and optionally `MEETHOUR_BASE_URL`) are set in the environment or in an uncommitted `.env` file, and it only calls read-only endpoints.
 
-```
+To change the endpoint list, edit `spec/endpoints.json` and run `python tools/generate.py`.
 
-6. To add a contact in Meet Hour database: => https://docs.v-empower.com/docs/MeetHour-API/bd1e416413e8c-add-contact
-
-```
-        from meethour.type import AddContactType
-        apiservice = apiServices.MHApiService()
-
-        addContactBody = AddContactType.AddContactType("EMAIL","Fristname","lastname","phone","country_code ","Image","1")     #pass values
-        add_contact_response = apiservice.add_contact(token, addContactBody)
-        print(add_contact_response)
-```
-
-7. To get Timezones of various countries: => https://docs.v-empower.com/docs/MeetHour-API/c688c29bce9b9-timezone-list
-
-   ```
-        from meethour.type import time_zone
-        apiservice = apiServices.MHApiService()
-
-        timeZoneBody= time_zone.time_zone(0,0,0)
-        timeZone_response = apiservice.time_zone(token, timeZoneBody)
-        print(timeZone_response)
-
-   ```
-
-8. To get list of all the contacts in your Meet Hour account: => https://api.meethour.io/api/{version}/customer/contacts
-
-   ```
-        from meethour.type import ContactsType
-        apiservice = apiServices.MHApiService()
-
-        contactsBody = ContactsType.ContactsType(0,0,0)
-        contacts_response = apiservice.contacts(token, contactsBody)
-        print(contacts_response)
-
-   ```
-
-9. To make changes in the existing contact details: => https://docs.v-empower.com/docs/MeetHour-API/28cae9187d215-edit-contact
-
-   ```
-        from meethour.type import EditContactType
-        apiservice = apiServices.MHApiService()
-
-        editContactsBody= EditContactType.EditContactType("id","countrycode","EMAIL", "Firstname","lastname","Image","1","phone") # pass values
-
-        edit_contacts_response = apiservice.edit_contact(token, editContactsBody)
-        print(edit_contacts_response)
-
-   ```
-
-10. To get Upcoming Meetings: => https://docs.v-empower.com/docs/MeetHour-API/31df88388416d-upcoming-meetings
-
-    ```
-        from meethour.type import UpcomingMeetings
-        apiservice = apiServices.MHApiService()
-
-        upcomingMeetingsBody= UpcomingMeetings.UpcomingMeetings()
-        upcoming_meetings_response = apiservice.upcoming_meetings(token, upcomingMeetingsBody)
-        print(upcoming_meetings_response)
-
-    ```
-
-11. To archive a meeting: => https://docs.v-empower.com/docs/MeetHour-API/1dd64523cc6bf-archive-meeting
-
-    ```
-        from meethour.type import ArchiveMeeting
-        apiservice = apiServices.MHApiService()
-
-        archiveMeetingBody = ArchiveMeeting.ArchiveMeetings("id")   # pass value
-        ArchiveMeeting_response = apiservice.archive_meetings(token, archiveMeetingBody)
-        print(ArchiveMeeting_response)
-
-    ```
-
-12. To get the details of a missed meeting: => https://docs.v-empower.com/docs/MeetHour-API/92998e2dda102-missed-meetings
-
-    ```
-        from meethour.type import MissedMeeting
-        apiservice = apiServices.MHApiService()
-
-        missedMeetingsBody = MissedMeeting.MissedMeetings()
-        missed_meetings_response = apiservice.missed_meetings(token, missedMeetingsBody)
-        print(missed_meetings_response)
-
-    ```
-
-13. To get completed meetings: => https://docs.v-empower.com/docs/MeetHour-API/aa9ef6a678250-completed-meetings
-
-    ```
-        from meethour.type import CompletedMeetingsType
-        apiservice = apiServices.MHApiService()
-
-        completedMeetingsBody = CompletedMeetingsType.CompletedMeetings()
-        completed_meetings_response = apiservice.completed_meetings(token, completedMeetingsBody)
-        print(completed_meetings_response)
-    ```
-
-14. To edit an existing meeting: => https://docs.v-empower.com/docs/MeetHour-API/5dedde36380b4-meeting-edit-meeting
-
-    ```
-        from meethour.type import EditMeetingType
-        apiservice = apiServices.MHApiService()
-
-        editMeetingBody = EditMeetingType.EditMeeting('meeting_id') #pass value
-        edit_meeting_response = apiservice.edit_meeting(token, editMeetingBody)
-        print(edit_meeting_response)
-    ```
-
-15. To view a meeting: => https://docs.v-empower.com/docs/MeetHour-API/7e9a0a1e0da7f-meeting-view-meeting
-
-    ```
-        from meethour.type import ViewMeetings
-        apiservice = apiServices.MHApiService()
-
-        viewMeetingBody = ViewMeetings.ViewMeeting('meeting_id') #pass value
-        view_meetings_response = apiservice.view_meetings(token, viewMeetingBody)
-        print(view_meetings_response)
-
-    ```
-
-16. To get all the recordings list: => https://docs.v-empower.com/docs/MeetHour-API/ce7c4fd8cae7e-recording-list
-
-    ```
-        from meethour.type import RecordingsList
-        apiservice = apiServices.MHApiService()
-
-        recordingsListBody = RecordingsList.RecordingsList('Local') # storage location
-        recordings_list_response = apiservice.recordings_list(token, recordingsListBody)
-        print(recordings_list_response)
-
-    ```
 
 ### Join Meeting via Javascript SDK
 
