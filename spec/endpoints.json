@@ -1806,8 +1806,7 @@
     "room",
     "meeting_id"
    ],
-   "auth": true,
-   "pending": "portal PR #1581"
+   "auth": true
   },
   {
    "module": "webinars",
@@ -1828,8 +1827,7 @@
     "id",
     "notify"
    ],
-   "auth": true,
-   "pending": "portal PR #1581"
+   "auth": true
   },
   {
    "module": "webinars",
@@ -1849,8 +1847,7 @@
     "name",
     "notify"
    ],
-   "auth": true,
-   "pending": "portal PR #1581"
+   "auth": true
   },
   {
    "module": "webinars",
@@ -1867,8 +1864,7 @@
     "email",
     "notify"
    ],
-   "auth": true,
-   "pending": "portal PR #1581"
+   "auth": true
   },
   {
    "module": "analytics",

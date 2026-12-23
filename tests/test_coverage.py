@@ -64,7 +64,6 @@ def test_runtime_catalogue_matches_spec(spec):
         assert list(r.optional) == ep["optional"], ep["name"]
         assert list(r.multipart) == ep.get("multipart", []), ep["name"]
         assert r.response == ep.get("response", "json"), ep["name"]
-        assert r.pending == ep.get("pending"), ep["name"]
 
 
 def test_module_methods_call_their_own_endpoint(spec):

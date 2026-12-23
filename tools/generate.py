@@ -136,9 +136,6 @@ def docstring(ep, api_version, indent):
     if ep.get("response") == "text":
         lines.append("")
         lines.append("Returns the response body as text (CSV), not decoded JSON.")
-    if ep.get("pending"):
-        lines.append("")
-        lines.append("Available once the Meet Hour server ships {}.".format(ep["pending"]))
     lines.append("")
     lines.append("Pass a dict, a :class:`pymeethour.models.{}Request`, keyword".format(pascal(ep["name"])))
     lines.append("arguments, or any mix; keyword arguments win. Extra keys are sent as-is.")
@@ -167,15 +164,13 @@ def gen_catalogue(spec):
             extras += ", multipart={!r}".format(tuple(ep["multipart"]))
         if ep.get("response", "json") != "json":
             extras += ", response={!r}".format(ep["response"])
-        if ep.get("pending"):
-            extras += ", pending={!r}".format(ep["pending"])
         rows.append("    Endpoint({name!r}, {module!r}, {http!r}, {path!r}, {versioned!r}, {auth!r},\n"
                     "             {required!r},\n             {optional!r}{extras}),".format(
                         name=ep["name"], module=ep["module"], http=ep["http"], path=ep["path"],
                         versioned=ep["versioned"], auth=ep["auth"],
                         required=tuple(ep["required"]), optional=tuple(ep["optional"]), extras=extras))
     return HEADER + """
-from typing import Dict, NamedTuple, Optional, Tuple
+from typing import Dict, NamedTuple, Tuple
 
 
 class Endpoint(NamedTuple):
@@ -189,7 +184,6 @@ class Endpoint(NamedTuple):
     optional: Tuple[str, ...]
     multipart: Tuple[str, ...] = ()  # file fields, sent as multipart/form-data
     response: str = "json"  # "text": the body is returned as a string (CSV)
-    pending: Optional[str] = None  # server change the endpoint still waits for
 
 
 ENDPOINTS: Tuple[Endpoint, ...] = (
@@ -331,7 +325,7 @@ def gen_readme_table(spec):
             path = ep["path"] if ep["versioned"] else "/" + ep["path"]
             req = ", ".join("`{}`".format(f) for f in ep["required"]) or "—"
             marks = ("" if ep["auth"] else " 🔓") + (" 📎" if ep.get("multipart") else "") \
-                + (" 📄" if ep.get("response") == "text" else "") + (" ⏳" if ep.get("pending") else "")
+                + (" 📄" if ep.get("response") == "text" else "")
             out.append("| `{}` | {} | `{}`{} | {} |".format(snake(ep["name"]), ep["http"], path, marks, req))
         out.append("")
     return "\n".join(out)

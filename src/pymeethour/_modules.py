@@ -1463,8 +1463,6 @@ class WebinarsModule(_Module):
 
         Optional: ``room``, ``meeting_id``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.ListParticipantsRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -1479,8 +1477,6 @@ class WebinarsModule(_Module):
         Optional: ``room``, ``meeting_id``, ``email``, ``initial_destination``, ``id``,
             ``notify``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.AddParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -1494,8 +1490,6 @@ class WebinarsModule(_Module):
         Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``role``,
             ``initial_destination``, ``name``, ``notify``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.UpdateParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -1507,8 +1501,6 @@ class WebinarsModule(_Module):
         ``POST /api/v1.2/webinar/participants/remove``
 
         Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``notify``
-
-        Available once the Meet Hour server ships portal PR #1581.
 
         Pass a dict, a :class:`pymeethour.models.RemoveParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -2988,8 +2980,6 @@ class ClientMethods:
 
         Optional: ``room``, ``meeting_id``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.ListParticipantsRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -3004,8 +2994,6 @@ class ClientMethods:
         Optional: ``room``, ``meeting_id``, ``email``, ``initial_destination``, ``id``,
             ``notify``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.AddParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -3019,8 +3007,6 @@ class ClientMethods:
         Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``role``,
             ``initial_destination``, ``name``, ``notify``
 
-        Available once the Meet Hour server ships portal PR #1581.
-
         Pass a dict, a :class:`pymeethour.models.UpdateParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
         """
@@ -3032,8 +3018,6 @@ class ClientMethods:
         ``POST /api/v1.2/webinar/participants/remove``
 
         Optional: ``room``, ``meeting_id``, ``participant_id``, ``email``, ``notify``
-
-        Available once the Meet Hour server ships portal PR #1581.
 
         Pass a dict, a :class:`pymeethour.models.RemoveParticipantRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.

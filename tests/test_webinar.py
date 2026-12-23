@@ -250,10 +250,10 @@ def test_upload_is_resent_after_token_refresh():
     assert multipart(first)[1]["file"][2] == multipart(retry)[1]["file"][2] == b"same-bytes"
 
 
-def test_pending_endpoints_are_documented():
+def test_participant_endpoints_are_not_marked_pending():
     from pymeethour import ENDPOINTS_BY_NAME
 
     for name, py in [("listParticipants", "list_participants"), ("addParticipant", "add_participant"),
                      ("updateParticipant", "update_participant"), ("removeParticipant", "remove_participant")]:
-        assert ENDPOINTS_BY_NAME[name].pending == "portal PR #1581"
-        assert "portal PR #1581" in getattr(MeetHourClient, py).__doc__
+        assert not hasattr(ENDPOINTS_BY_NAME[name], "pending")
+        assert "1581" not in getattr(MeetHourClient, py).__doc__

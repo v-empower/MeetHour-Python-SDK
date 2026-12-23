@@ -168,7 +168,7 @@ payments = client.webinars.list_webinar_payments(room=room)["payments"]
 
 **Uploads:** when a file field (`banner`, `file`) is set, the request is sent as `multipart/form-data`. The other fields go as form fields, nested ones in bracket notation (`questions[0][label]`), with booleans as `1`/`0`. Without a file the request is JSON. API errors raise `MeetHourApiError` either way, and also on the CSV export.
 
-**Participants:** `list_participants`, `add_participant` (`name` and `role` required; role is `moderator`, `panelist`, `presenter`, `participant` or `visitor`), `update_participant` and `remove_participant` are in the SDK now. They work once the Meet Hour server ships portal PR #1581; until then the server answers them with an error.
+**Participants:** `list_participants`, `add_participant` (`name` and `role` required; role is `moderator`, `panelist`, `presenter`, `participant` or `visitor`), `update_participant` and `remove_participant`.
 
 ### Webhooks ([Documentation](https://docs.v-empower.com/docs/MeetHour-API/l1w139chzqcpp-meethour-webhooks))
 
@@ -245,7 +245,7 @@ Every API call waits at most 30 seconds by default. Change it with `MeetHourClie
 
 ### API End Points Supported
 
-All 114 public endpoints in the catalogue (`oauth/token` and one v1.3 analytics endpoint included). The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed · 📎 = takes a file upload · 📄 = returns text (CSV) · ⏳ = available once the Meet Hour server ships portal PR #1581. Full field reference: https://docs.v-empower.com/docs/MeetHour-API
+All 114 public endpoints in the catalogue (`oauth/token` and one v1.3 analytics endpoint included). The list is kept in `spec/endpoints.json`; a test fails if any endpoint has no method. Versioned paths are relative to `https://api.meethour.io/api/v1.2/`; paths starting with `/` are relative to the host. 🔓 = no access token needed · 📎 = takes a file upload · 📄 = returns text (CSV). Full field reference: https://docs.v-empower.com/docs/MeetHour-API
 
 <!-- methods:start -->
 #### `client.auth`
@@ -417,10 +417,10 @@ All 114 public endpoints in the catalogue (`oauth/token` and one v1.3 analytics 
 | `import_registrants` | POST | `webinar/registrants/import` | — |
 | `export_registrants` | POST | `webinar/registrants/export` 📄 | — |
 | `list_webinar_payments` | POST | `webinar/payments/list` | — |
-| `list_participants` | POST | `webinar/participants/list` ⏳ | — |
-| `add_participant` | POST | `webinar/participants/add` ⏳ | `name`, `role` |
-| `update_participant` | POST | `webinar/participants/update` ⏳ | — |
-| `remove_participant` | POST | `webinar/participants/remove` ⏳ | — |
+| `list_participants` | POST | `webinar/participants/list` | — |
+| `add_participant` | POST | `webinar/participants/add` | `name`, `role` |
+| `update_participant` | POST | `webinar/participants/update` | — |
+| `remove_participant` | POST | `webinar/participants/remove` | — |
 <!-- methods:end -->
 
 ### Running the tests
