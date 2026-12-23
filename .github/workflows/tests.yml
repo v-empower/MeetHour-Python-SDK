@@ -1,0 +1,69 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: windows-latest
+            python-version: "3.15"
+          - os: macos-latest
+            python-version: "3.11"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[test]"
+      - name: Test
+        run: python -m pytest -v
+      - name: Generated code is up to date
+        if: runner.os == 'Linux'
+        run: |
+          python tools/generate.py
+          git diff --exit-code -- src README.md
+
+  oldest-dependencies:
+    name: Python 3.11, oldest dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "requests==2.23.0" "cryptography==43.0.1" "urllib3<1.26" "idna<3" "chardet<4" "pytest>=7.1" "responses==0.22.0"
+          python -m pip install --no-deps .
+          python -m pip list
+      - name: Test
+        run: python -m pytest -v
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install build
+      - run: python -m build
+      - name: py.typed is in the wheel
+        run: python -c "import zipfile,glob; assert 'pymeethour/py.typed' in zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist()"
