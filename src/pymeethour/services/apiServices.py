@@ -14,7 +14,7 @@ import warnings
 from typing import Any, Dict, Optional
 
 from .._catalogue import ENDPOINTS_BY_NAME
-from ..client import DEFAULT_API_VERSION, DEFAULT_BASE_URL, MeetHourClient, _to_dict
+from ..client import DEFAULT_API_VERSION, DEFAULT_BASE_URL, DEFAULT_TIMEOUT, MeetHourClient, _to_dict
 
 # 1.0.x endpoint keys -> catalogue names.
 LEGACY_ENDPOINTS: Dict[str, str] = {
@@ -48,6 +48,9 @@ class MHApiService(MeetHourClient):
     # Kept for code that read these; each instance uses its own base_url/api_version.
     BASE_URL = DEFAULT_BASE_URL
     API_VERSION = DEFAULT_API_VERSION
+    # Seconds each request waits; change it per instance with MHApiService(timeout=...)
+    # (a number, or a (connect, read) tuple, as in requests).
+    DEFAULT_TIMEOUT = DEFAULT_TIMEOUT
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         warnings.warn(

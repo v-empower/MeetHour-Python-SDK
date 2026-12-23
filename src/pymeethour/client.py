@@ -1,7 +1,7 @@
 """The Meet Hour API client."""
 
 import dataclasses
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Tuple, Union
 
 import requests
 
@@ -53,7 +53,8 @@ class MeetHourClient(ClientMethods):
             ``refresh_token()`` set it for you.
         base_url: API host, default ``https://api.meethour.io``.
         api_version: Version segment for versioned endpoints, default ``v1.2``.
-        timeout: Request timeout in seconds, default 30.
+        timeout: Request timeout in seconds, default 30. A ``(connect, read)``
+            tuple works too, as in ``requests``.
         client_id: OAuth client id; used by ``login``/``refresh_token``/``forgot_password``
             when the request does not carry one, and for auto-refresh.
         client_secret: OAuth client secret (same use as ``client_id``).
@@ -73,7 +74,7 @@ class MeetHourClient(ClientMethods):
         *,
         base_url: str = DEFAULT_BASE_URL,
         api_version: str = DEFAULT_API_VERSION,
-        timeout: float = DEFAULT_TIMEOUT,
+        timeout: Union[float, Tuple[float, float], None] = DEFAULT_TIMEOUT,
         client_id: Optional[str] = None,
         client_secret: Optional[str] = None,
         refresh_token: Optional[str] = None,

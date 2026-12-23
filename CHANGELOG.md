@@ -32,6 +32,11 @@
 - `get_timezones` and `get_countries` send the bearer token; the API answers 401 without it.
 - `login` and `refresh_token` raise `MeetHourApiError` when the response has no `access_token`. Wrong credentials come back as HTTP 200 with `{"error": "invalid_grant", ...}`. The error keeps the status as received and takes its message from `error_description`, `message` or `error`.
 - `add_contacts_to_group` / `remove_contacts_from_group` send `contact_id` as an array; a single ID is wrapped in a list.
+- 1.0.x `ArchiveMeetings` sends `meeting_id` (the Meet Hour meeting ID); `ArchiveMeetings(id=...)` and `.id` still work, and `send_calendar_invite` is optional (from PR #9).
+- 1.0.x `EditMeeting` sends `endBy`, the API's field; it sent `end_by`, which the API ignores. The `end_by` keyword and attribute still work and are sent as `endBy` (from PR #9).
+- 1.0.x `ScheduleMeeting` sends `meeting_agenda` when set; it was accepted and dropped (from PR #9).
+- `timeout` also takes a `(connect, read)` tuple, as in `requests`; `MHApiService.DEFAULT_TIMEOUT` is 30 seconds (from PR #9).
+- README: pre-requisites with the free trial (2 days without a card, or 5 days if you add a card).
 
 ### Removed
 - Visitors mode on meetings: `enable_visitors_mode`, `visitors_toggle_mode` and `visitors_auto_promote` are no longer offered by `schedule_meeting` / `edit_meeting`. The API accepts and ignores them (v-empower/MeetHour-Dashboard-Laravel#1579). The 1.0.x `ScheduleMeeting` / `EditMeeting` types never had them, so no signature changes. Webinar `setup.visitors` and `visitorsToggleMode` on `schedule_webinar` are unchanged.

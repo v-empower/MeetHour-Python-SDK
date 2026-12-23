@@ -28,6 +28,11 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
 
 API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
 
+### Pre-requisites
+1. Go to meethour.io and sign up for the Developer or a higher plan. The API trial is 2 days without a card, or 5 days if you add a card.
+2. Then go to the Developer menu and keep your credentials ready for this SDK.
+3. Python 3.11 or later (see Installation).
+
 ## Meet Hour Python Example
 
 ```
@@ -211,6 +216,9 @@ What changed:
 - Errors raise `MeetHourApiError` / `MeetHourNetworkError` instead of being printed with `None` returned. Wrap calls in `try/except` where you relied on `None`.
 - On `MHApiService`, `contacts` is still the 1.0.x method; the contacts module is `apiservice.contacts_module` (on `MeetHourClient` it is `client.contacts`).
 - Forgot password now posts to `/api/v1.2/forgotpassword`.
+- `ArchiveMeetings("MHR123")` sends `meeting_id` (the Meet Hour meeting ID); `ArchiveMeetings(id=...)` and `.id` still work.
+- `EditMeeting(..., endBy=...)` sends `endBy`, the API's field (`END_DATETIME`, `END_TIMES` or `NO_END`); the old `end_by` keyword and attribute still work and are sent as `endBy`.
+- `ScheduleMeeting` now sends `meeting_agenda` when it is set.
 
 | 1.0.x `MHApiService` method | 1.1 `MeetHourClient` method |
 | --- | --- |
@@ -230,6 +238,10 @@ What changed:
 | `recordings_list(token, obj)` | `recordings.list_recordings(...)` |
 | `time_zone(token, obj)` | `utility.get_timezones()` |
 | `user_details(token, obj)` | `account.get_user_details(...)` |
+
+### Timeouts
+
+Every API call waits at most 30 seconds by default. Change it with `MeetHourClient(timeout=60)` (or `apiServices.MHApiService(timeout=60)`), or pass a `(connect, read)` tuple, as in `requests`.
 
 ### API End Points Supported
 
