@@ -102,6 +102,14 @@ def test_missing_required_fields_raise_before_sending(client):
 
 
 @responses.activate
+def test_archive_meeting_with_only_meeting_id_is_sent(client):
+    responses.add(responses.POST, BASE + "/api/v1.2/meeting/archivemeeting", json={"success": True})
+    client.meetings.archive_meeting(meeting_id="MH123")
+    assert len(responses.calls) == 1
+    assert body(responses.calls[0]) == {"meeting_id": "MH123"}
+
+
+@responses.activate
 def test_extra_keys_pass_through_and_kwargs_win(client):
     responses.add(responses.POST, BASE + "/api/v1.2/meeting/schedulemeeting", json={"success": True})
     client.schedule_meeting(dict(MEETING, brand_new_field=1), meeting_name="Override")

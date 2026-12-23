@@ -270,7 +270,7 @@ All 114 public endpoints in the catalogue (`oauth/token` and one v1.3 analytics 
 | `schedule_meeting` | POST | `meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
 | `edit_meeting` | POST | `meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
 | `view_meeting` | POST | `meeting/viewmeeting` | `meeting_id` |
-| `archive_meeting` | POST | `meeting/archivemeeting` | `id` |
+| `archive_meeting` | POST | `meeting/archivemeeting` | — |
 | `archived_meetings` | POST | `meeting/archivmeetinglist` | — |
 | `edit_personal_meeting` | POST | `meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
 | `cancel_meeting` | POST | `meeting/cancelmeeting` | `meeting_id` |

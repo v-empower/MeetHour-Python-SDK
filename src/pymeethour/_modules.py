@@ -214,8 +214,7 @@ class MeetingsModule(_Module):
 
         ``POST /api/v1.2/meeting/archivemeeting``
 
-        Required: ``id``
-        Optional: ``meeting_id``, ``send_calendar_invite``
+        Optional: ``id``, ``meeting_id``, ``send_calendar_invite``
 
         Pass a dict, a :class:`pymeethour.models.ArchiveMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.
@@ -2279,8 +2278,7 @@ class ClientMethods:
 
         ``POST /api/v1.2/meeting/archivemeeting``
 
-        Required: ``id``
-        Optional: ``meeting_id``, ``send_calendar_invite``
+        Optional: ``id``, ``meeting_id``, ``send_calendar_invite``
 
         Pass a dict, a :class:`pymeethour.models.ArchiveMeetingRequest`, keyword
         arguments, or any mix; keyword arguments win. Extra keys are sent as-is.

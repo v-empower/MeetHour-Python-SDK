@@ -676,7 +676,7 @@ class SaveOneDriveTokenRequest(RequestModel):
 class ArchiveMeetingRequest(RequestModel):
     """Body of ``archiveMeeting`` (``client.meetings.archive_meeting``)."""
 
-    id: Any
+    id: Any = None
     meeting_id: Any = None
     send_calendar_invite: Any = None
     extra: Dict[str, Any] = field(default_factory=dict)
