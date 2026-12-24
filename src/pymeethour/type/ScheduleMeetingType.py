@@ -30,7 +30,8 @@ class ScheduleMeeting:
         options: list = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        weeklyWeekDays: int = None
+        weeklyWeekDays: int = None,
+        video_quality: str = None
     ):
         self.agenda = agenda
         self.attend = attend
@@ -62,6 +63,9 @@ class ScheduleMeeting:
         self.send_calendar_invite = send_calendar_invite
         self.timezone = timezone
         self.weeklyWeekDays = weeklyWeekDays
+        # Optional: "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings).
+        # 1080 / 2160 need the meeting owner's plan, otherwise the API answers code 1151; unknown values 1152.
+        self.video_quality = video_quality
 
     def prepare(self):
         scheduleMeeting = {} 
@@ -115,5 +119,7 @@ class ScheduleMeeting:
         if(self.repeat_interval != None):
                  scheduleMeeting.update({"repeat_interval": self.repeat_interval})
         if(self.weeklyWeekDays != None):
-                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays})      
+                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays})
+        if(self.video_quality != None):
+                 scheduleMeeting.update({"video_quality": str(self.video_quality)})
         return scheduleMeeting  

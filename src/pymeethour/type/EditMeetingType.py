@@ -43,7 +43,8 @@ class EditMeeting:
         passcode: str = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        timezone: str = None
+        timezone: str = None,
+        video_quality: str = None
     ):
         self.attend = attend
         self.meeting_id = meeting_id
@@ -70,6 +71,9 @@ class EditMeeting:
         self.recurring_type = recurring_type
         self.repeat_interval = repeat_interval
         self.timezone = timezone
+        # Optional: "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings).
+        # None keeps the meeting's saved value. 1080 / 2160 need the owner's plan (code 1151); unknown values 1152.
+        self.video_quality = video_quality
     def prepare(self):
         editMeeting = {}
         editMeeting.update({
@@ -123,4 +127,6 @@ class EditMeeting:
                  editMeeting.update({"repeat_interval" : self.repeat_interval})
         if(self.timezone != None):
                  editMeeting.update({"timezone" : self.timezone})
+        if(self.video_quality != None):
+                 editMeeting.update({"video_quality" : str(self.video_quality)})
         return editMeeting
