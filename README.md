@@ -24,6 +24,8 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
 
 ![ScreenShot](https://raw.githubusercontent.com/v-empower/MeetHour-Python-SDK/master/screenshot.png)
 
+*The Core Python (Flask) example built on this SDK, connected to an account with sample data.*
+
 # MeetHour API Documentation
 
 API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
@@ -35,21 +37,31 @@ API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
 
 ## Meet Hour Python Example
 
-```
-https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Python
-```
+Three runnable examples use this SDK for every public API (meetings, join, contacts, hosts, recordings,
+transcriptions, analytics, webinars, subscription, notifications, webhooks and an API explorer), with the same UI:
+
+- Core Python (Flask): https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Python/CorePython
+- Django: https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Python/Django
+- FastAPI: https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Python/FastAPI
 
 ## Installation
 
 Requires Python 3.11 or newer (tested on 3.11, 3.12, 3.13, 3.14 and 3.15). 3.10 and older reached end of life and are not supported.
 
-Using pip:
+Version 1.1 (the `MeetHourClient` described below) is not on PyPI yet. Until it is published, install it from the
+`master` branch:
 
-`pip install -U pymeethour`
+```bash
+pip install "pymeethour @ git+https://github.com/v-empower/MeetHour-Python-SDK@master"
+# or with poetry
+poetry add git+https://github.com/v-empower/MeetHour-Python-SDK.git#master
+```
 
-Using [poetry](https://python-poetry.org/):
+After the release:
 
-`poetry add pymeethour`
+```bash
+pip install -U pymeethour        # or: poetry add pymeethour
+```
 
 ### Quick start
 
@@ -140,21 +152,24 @@ They need the Meet Hour server release that adds them; an older server ignores t
 
 ### Full HD / Ultra HD video
 
-`ScheduleMeeting` and `EditMeeting` take an optional `video_quality`: `"1080"` (Full HD), `"2160"` (Ultra HD / 4K), `"auto"`, or `""` to use the account's Config Settings. Leave it out on edit to keep the saved value. Full HD / Ultra HD need the meeting owner's plan (Developer, Webinar, Enterprise or Enterprise Self Host) or exclusive access from Meet Hour; otherwise the API answers code `1151` (an unknown value answers `1152`).
+`schedule_meeting` and `edit_meeting` (and the 1.0.x `ScheduleMeeting` and `EditMeeting` types) take an optional `video_quality`: `"1080"` (Full HD), `"2160"` (Ultra HD / 4K), `"auto"`, or `""` to use the account's Config Settings. Leave it out on edit to keep the saved value. Full HD / Ultra HD need the meeting owner's plan (Developer, Webinar, Enterprise or Enterprise Self Host) or exclusive access from Meet Hour; otherwise the API answers code `1151` (an unknown value answers `1152`).
 
 ```python
-body = ScheduleMeetingType.ScheduleMeeting(
-    "Product demo", "123456", "10:00", "AM", "15-01-2027", "America/New_York",
-    video_quality="1080",  # Full HD
-)
-response = apiservice.schedule_meeting(access_token, body)
-if response.get("code") == 1151:
-    print("This plan does not include Full HD / Ultra HD")
+try:
+    meeting = client.meetings.schedule_meeting(
+        meeting_name="Product demo", passcode="123456",
+        meeting_date="15-01-2027", meeting_time="10:00", meeting_meridiem="AM",
+        duration_hr=1, duration_min=0, timezone="America/New_York",
+        video_quality="1080",  # Full HD
+    )
+except MeetHourApiError as err:
+    if err.code == 1151:
+        print("This plan does not include Full HD / Ultra HD")
+    raise
 
 # Start a join token in Ultra HD: a starting quality and ceiling, not a lock
 # (720, 480, 360 or 240 still lock the meeting to that quality).
-jwt_body = GenerateJwtType.GenerateJwt(meeting_id, config={"customResolution": 2160})
-jwt = apiservice.generate_jwt(access_token, jwt_body).get("jwt")
+jwt = client.meetings.generate_jwt(meeting_id=meeting_id, config={"customResolution": 2160})["jwt"]
 ```
 
 In the meeting, Ultra HD is used only in one-to-one calls and Full HD for up to two videos at once; the quality steps down automatically on hot or slow devices, on cameras that cannot capture it and on slow connections. The mobile apps receive Full HD but never send it.
@@ -463,7 +478,7 @@ Endpoints that only Meet Hour's own apps and conference servers use (sign-up, so
 ### Join Meeting via Javascript SDK
 
 ```
-        <script src="https://api.meethour.io/libs/v2.4.6/external_api.min.js?apiKey=f6282h82729080282928298"></script>
+        <script src="https://api.meethour.io/libs/v2.4.6/external_api.min.js?apiKey=<APIKEY>"></script>
 ```
 
 ### `api = new MeetHourExternalAPI(domain, options)`
@@ -490,7 +505,7 @@ Its constructor gets a number of options:
   - **userInfo**: (optional) JS object containing information about the participant opening the meeting, such as `email`.
 
 ```Javascript Standard Example
-<script src='https://api.meethour.io/libs/v2.4.5/external_api.min.js?apiKey=<APIKEY>'></script>
+<script src='https://api.meethour.io/libs/v2.4.6/external_api.min.js?apiKey=<APIKEY>'></script>
 <div id="conference" style="height: 100%;"></div>
  <script>
         var domain = "meethour.io";
@@ -1176,13 +1191,3 @@ api.invite([ {...}, {...}, {...} ]).then(() => {
     // failure
 });
 ```
-
-## Continous integration
-
-### GitHub Actions
-
-Tests are run whenever there is a commit, see `.github/workflows/test.py` for details.
-
-### Code coverage
-
-Enable code coverage reporting to [Codecov](https://codecov.io/) by creating a secret with name `CODECOV_TOKEN` in your repository settings (Settings -> Secrets -> New sectret) and value set to the token created by Codecov.
