@@ -33,7 +33,10 @@ class ScheduleMeeting:
         weeklyWeekDays: "int | list[int]" = None,  # sent as a list; a single int is wrapped
         presentation_mode: int = None,
         share_audio: int = None,
-        share_video: int = None  # 1/0; left out = on (needs portal #1563)
+        share_video: int = None,  # 1/0; left out = on (needs portal #1563)
+        # "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings); None = not sent.
+        # 1080 / 2160 need the meeting owner's plan, otherwise the API answers code 1151; unknown values 1152.
+        video_quality: str = None
     ):
         self.agenda = agenda
         self.attend = attend
@@ -68,6 +71,7 @@ class ScheduleMeeting:
         self.presentation_mode = presentation_mode
         self.share_audio = share_audio
         self.share_video = share_video
+        self.video_quality = video_quality
 
     def prepare(self):
         scheduleMeeting = {} 
@@ -130,4 +134,6 @@ class ScheduleMeeting:
                  scheduleMeeting.update({"share_audio": self.share_audio})
         if(self.share_video != None):
                  scheduleMeeting.update({"share_video": self.share_video})
+        if(self.video_quality != None):
+                 scheduleMeeting.update({"video_quality": str(self.video_quality)})
         return scheduleMeeting  

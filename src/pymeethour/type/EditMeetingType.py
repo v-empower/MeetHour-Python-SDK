@@ -47,7 +47,10 @@ class EditMeeting:
         presentation_mode: int = None,
         share_audio: int = None,
         share_video: int = None,  # 1/0; left out = unchanged (needs portal #1563)
-        endBy: str = None
+        endBy: str = None,
+        # "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings).
+        # None keeps the meeting's saved value. 1080 / 2160 need the owner's plan (code 1151); unknown values 1152.
+        video_quality: str = None
     ):
         self.attend = attend
         self.meeting_id = meeting_id
@@ -78,6 +81,7 @@ class EditMeeting:
         self.presentation_mode = presentation_mode
         self.share_audio = share_audio
         self.share_video = share_video
+        self.video_quality = video_quality
     def prepare(self):
         editMeeting = {}
         editMeeting.update({
@@ -137,6 +141,8 @@ class EditMeeting:
                  editMeeting.update({"share_audio": self.share_audio})
         if(self.share_video != None):
                  editMeeting.update({"share_video": self.share_video})
+        if(self.video_quality != None):
+                 editMeeting.update({"video_quality": str(self.video_quality)})
         return editMeeting
 
     @property

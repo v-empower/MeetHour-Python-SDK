@@ -138,6 +138,27 @@ client.meetings.edit_meeting(meeting_id="MHR123", ..., share_video=1)
 
 They need the Meet Hour server release that adds them; an older server ignores them. The 1.0.x `ScheduleMeeting` and `EditMeeting` types accept them too.
 
+### Full HD / Ultra HD video
+
+`ScheduleMeeting` and `EditMeeting` take an optional `video_quality`: `"1080"` (Full HD), `"2160"` (Ultra HD / 4K), `"auto"`, or `""` to use the account's Config Settings. Leave it out on edit to keep the saved value. Full HD / Ultra HD need the meeting owner's plan (Developer, Webinar, Enterprise or Enterprise Self Host) or exclusive access from Meet Hour; otherwise the API answers code `1151` (an unknown value answers `1152`).
+
+```python
+body = ScheduleMeetingType.ScheduleMeeting(
+    "Product demo", "123456", "10:00", "AM", "15-01-2027", "America/New_York",
+    video_quality="1080",  # Full HD
+)
+response = apiservice.schedule_meeting(access_token, body)
+if response.get("code") == 1151:
+    print("This plan does not include Full HD / Ultra HD")
+
+# Start a join token in Ultra HD: a starting quality and ceiling, not a lock
+# (720, 480, 360 or 240 still lock the meeting to that quality).
+jwt_body = GenerateJwtType.GenerateJwt(meeting_id, config={"customResolution": 2160})
+jwt = apiservice.generate_jwt(access_token, jwt_body).get("jwt")
+```
+
+In the meeting, Ultra HD is used only in one-to-one calls and Full HD for up to two videos at once; the quality steps down automatically on hot or slow devices, on cameras that cannot capture it and on slow connections. The mobile apps receive Full HD but never send it.
+
 ### Webinar registration, registrants and participants
 
 Every webinar method takes `room` or `meeting_id`. Registration settings have typed helpers in `pymeethour.webinar`: `RegistrationSettings`, `RegistrationFields`, `RegistrationQuestion`, `LandingPage` (with `AgendaItem`, `Speaker`, `LandingHost`, `FaqItem`) and `WebinarPrice`. Plain dicts work too. Only the fields you set are sent, so updates are partial.
