@@ -43,7 +43,11 @@ class EditMeeting:
         passcode: str = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        timezone: str = None
+        timezone: str = None,
+        presentation_mode: int = None,
+        share_audio: int = None,
+        share_video: int = None,  # 1/0; left out = unchanged (needs portal #1563)
+        endBy: str = None
     ):
         self.attend = attend
         self.meeting_id = meeting_id
@@ -51,7 +55,8 @@ class EditMeeting:
         self.duration_hr = duration_hr
         self.duration_min = duration_min
         self.enable_pre_registration = enable_pre_registration
-        self.end_by = end_by
+        # The API field is endBy (END_DATETIME, END_TIMES or NO_END). end_by is kept for older code.
+        self.endBy = endBy if endBy is not None else end_by
         self.end_date_time = end_date_time
         self.groups = groups
         self.hostusers = hostusers
@@ -70,6 +75,9 @@ class EditMeeting:
         self.recurring_type = recurring_type
         self.repeat_interval = repeat_interval
         self.timezone = timezone
+        self.presentation_mode = presentation_mode
+        self.share_audio = share_audio
+        self.share_video = share_video
     def prepare(self):
         editMeeting = {}
         editMeeting.update({
@@ -85,8 +93,8 @@ class EditMeeting:
                  editMeeting.update({"duration_min" : self.duration_min})
         if(self.enable_pre_registration != None):
                  editMeeting.update({"enable_pre_registration" : self.enable_pre_registration})
-        if(self.end_by != None):
-                 editMeeting.update({"end_by" : self.end_by})
+        if(self.endBy != None):
+                 editMeeting.update({"endBy" : self.endBy})
         if(self.end_date_time != None):
                  editMeeting.update({"end_date_time" : self.end_date_time})
         if(self.groups != None):
@@ -123,4 +131,19 @@ class EditMeeting:
                  editMeeting.update({"repeat_interval" : self.repeat_interval})
         if(self.timezone != None):
                  editMeeting.update({"timezone" : self.timezone})
+        if(self.presentation_mode != None):
+                 editMeeting.update({"presentation_mode": self.presentation_mode})
+        if(self.share_audio != None):
+                 editMeeting.update({"share_audio": self.share_audio})
+        if(self.share_video != None):
+                 editMeeting.update({"share_video": self.share_video})
         return editMeeting
+
+    @property
+    def end_by(self):
+        """Older name for endBy."""
+        return self.endBy
+
+    @end_by.setter
+    def end_by(self, value):
+        self.endBy = value
