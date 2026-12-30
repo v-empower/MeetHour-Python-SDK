@@ -30,7 +30,12 @@ class ScheduleMeeting:
         options: list = None,
         recurring_type: str = None,
         repeat_interval: int = None,
-        weeklyWeekDays: int = None,
+        weeklyWeekDays: "int | list[int]" = None,  # sent as a list; a single int is wrapped
+        presentation_mode: int = None,
+        share_audio: int = None,
+        share_video: int = None,  # 1/0; left out = on (needs portal #1563)
+        # "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings); None = not sent.
+        # 1080 / 2160 need the meeting owner's plan, otherwise the API answers code 1151; unknown values 1152.
         video_quality: str = None
     ):
         self.agenda = agenda
@@ -63,8 +68,9 @@ class ScheduleMeeting:
         self.send_calendar_invite = send_calendar_invite
         self.timezone = timezone
         self.weeklyWeekDays = weeklyWeekDays
-        # Optional: "auto", "1080" (Full HD), "2160" (Ultra HD) or "" (the account's Config Settings).
-        # 1080 / 2160 need the meeting owner's plan, otherwise the API answers code 1151; unknown values 1152.
+        self.presentation_mode = presentation_mode
+        self.share_audio = share_audio
+        self.share_video = share_video
         self.video_quality = video_quality
 
     def prepare(self):
@@ -102,6 +108,8 @@ class ScheduleMeeting:
                  scheduleMeeting.update({"hostusers": self.hostusers})
         if(self.is_recurring != None):
                  scheduleMeeting.update({"is_recurring": self.is_recurring})
+        if(self.meeting_agenda != None):
+                 scheduleMeeting.update({"meeting_agenda": self.meeting_agenda})
         if(self.meeting_topic != None):
                  scheduleMeeting.update({"meeting_topic": self.meeting_topic})
         if(self.monthlyBy != None):
@@ -119,7 +127,13 @@ class ScheduleMeeting:
         if(self.repeat_interval != None):
                  scheduleMeeting.update({"repeat_interval": self.repeat_interval})
         if(self.weeklyWeekDays != None):
-                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays})
+                 scheduleMeeting.update({"weeklyWeekDays": self.weeklyWeekDays if isinstance(self.weeklyWeekDays, (list, tuple)) else [self.weeklyWeekDays]})      
+        if(self.presentation_mode != None):
+                 scheduleMeeting.update({"presentation_mode": self.presentation_mode})
+        if(self.share_audio != None):
+                 scheduleMeeting.update({"share_audio": self.share_audio})
+        if(self.share_video != None):
+                 scheduleMeeting.update({"share_video": self.share_video})
         if(self.video_quality != None):
                  scheduleMeeting.update({"video_quality": str(self.video_quality)})
         return scheduleMeeting  

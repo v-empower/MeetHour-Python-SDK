@@ -1,228 +1,165 @@
-import requests
-class MHApiService:
-    BASE_URL = 'https://api.meethour.io'
-    API_VERSION = 'v1.2'
+"""Backwards-compatible ``MHApiService``.
 
-    def __init__(self):
-        self.http_client = requests.Session()
-        self.http_client.headers.update({'Content-Type': 'application/json'})
+``MHApiService`` is now a thin subclass of :class:`pymeethour.MeetHourClient` and is
+deprecated: new code should use ``MeetHourClient``. Its 1.0.x methods keep their
+old signatures (``method(token, type_object)``) and still work; every new endpoint
+is also available on it.
 
-    @staticmethod
-    def api_endpoint_url(endpoint):
-        base_url = MHApiService.BASE_URL
-        api_version = MHApiService.API_VERSION
+Differences from 1.0.x: errors raise :class:`pymeethour.MeetHourApiError` or
+:class:`pymeethour.MeetHourNetworkError` instead of being printed and returning
+``None``, and the base URL is per instance (``MHApiService(base_url=...)``).
+"""
 
-        if endpoint == 'login':
-            return f"{base_url}/oauth/token"
-        elif endpoint == 'add_contact':
-            return f"{base_url}/api/{api_version}/customer/addcontact"
-        elif endpoint == 'contacts':
-            return f"{base_url}/api/{api_version}/customer/contacts"
-        elif endpoint == 'edit_contact':
-            return f"{base_url}/api/{api_version}/customer/editcontact"
-        elif endpoint == 'edit_meeting':
-            return f"{base_url}/api/{api_version}/meeting/editmeeting"
-        elif endpoint == 'generate_jwt':
-            return f"{base_url}/api/{api_version}/getjwt"
-        elif endpoint == 'schedule_meeting':
-            return f"{base_url}/api/{api_version}/meeting/schedulemeeting"
-        elif endpoint == 'completed_meetings':
-            return f"{base_url}/api/{api_version}/meeting/completedmeetings"
-        elif endpoint == 'missed_meetings':
-            return f"{base_url}/api/{api_version}/meeting/missedmeetings"
-        elif endpoint == 'archive_meetings':
-            return f"{base_url}/api/{api_version}/meeting/archivemeeting"
-        elif endpoint == 'upcoming_meetings':
-            return f"{base_url}/api/{api_version}/meeting/upcomingmeetings"
-        elif endpoint == 'view_meetings':
-            return f"{base_url}/api/{api_version}/meeting/viewmeeting"
-        elif endpoint == 'recordings_list':
-            return f"{base_url}/api/{api_version}/customer/videorecordinglist"
-        elif endpoint == 'time_zone':
-            return f"{base_url}/api/{api_version}/getTimezone"
-        elif endpoint == 'user_details':
-            return f"{base_url}/api/{api_version}/customer/user_details"
-        elif endpoint == 'refresh_token':
-            return f"{base_url}/oauth/token"
-         
-        
-    '''
-    * postFetch() : For making Post HTTP Methods via Guzzle HTTP Client
-    * @param string $token endpoint End Point types.
-    * @param string $endpoint  endpoint End Point types.
-    * @param array  $body API call body.
-    * @param array $pathParam  endpoint End Point types.
-    * @return mixed response data that we get from API
-    '''
-    def substitute_path_parameter(self, endpoint, path_parm):
-        if(path_parm==None):
-            return endpoint
-        else:
-            return endpoint # need to add url path_parm
-    
-    def get_headers(self, token):      
-        if token!="":
-            return {"content-type":"application/json", "Authorization":"Bearer " + token}
-        else:
-            return {"content-type":"application/json"}
-    
-    def post_fetch(self, token, endpoint, body, path_param=None):
-        constructed_url = self.substitute_path_parameter(
-            self.api_endpoint_url(endpoint),
-            path_param
+import warnings
+from typing import Any, Dict, Optional
+
+from .._catalogue import ENDPOINTS_BY_NAME
+from ..client import DEFAULT_API_VERSION, DEFAULT_BASE_URL, DEFAULT_TIMEOUT, MeetHourClient, _to_dict
+
+# 1.0.x endpoint keys -> catalogue names.
+LEGACY_ENDPOINTS: Dict[str, str] = {
+    "login": "login",
+    "add_contact": "addContact",
+    "contacts": "listContacts",
+    "edit_contact": "editContact",
+    "edit_meeting": "editMeeting",
+    "generate_jwt": "generateJwt",
+    "schedule_meeting": "scheduleMeeting",
+    "completed_meetings": "completedMeetings",
+    "missed_meetings": "missedMeetings",
+    "archive_meetings": "archiveMeeting",
+    "upcoming_meetings": "upcomingMeetings",
+    "view_meetings": "viewMeeting",
+    "recordings_list": "listRecordings",
+    "time_zone": "getTimezones",
+    "user_details": "getUserDetails",
+    "refresh_token": "refreshToken",
+}
+
+
+class MHApiService(MeetHourClient):
+    """Deprecated alias of :class:`pymeethour.MeetHourClient` with the 1.0.x methods.
+
+    On this class ``contacts`` is the 1.0.x method (list contacts), so the contacts
+    module is ``service.contacts_module`` here; on ``MeetHourClient`` it is
+    ``client.contacts``.
+    """
+
+    # Kept for code that read these; each instance uses its own base_url/api_version.
+    BASE_URL = DEFAULT_BASE_URL
+    API_VERSION = DEFAULT_API_VERSION
+    # Seconds each request waits; change it per instance with MHApiService(timeout=...)
+    # (a number, or a (connect, read) tuple, as in requests).
+    DEFAULT_TIMEOUT = DEFAULT_TIMEOUT
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        warnings.warn(
+            "MHApiService is deprecated; use pymeethour.MeetHourClient instead.",
+            DeprecationWarning,
+            stacklevel=2,
         )
-        try:
-            response = requests.post(constructed_url, json=body, headers=self.get_headers(token))
-            response.raise_for_status()
-            return response.json()
-        except requests.exceptions.RequestException as error:
-            print(error)
+        super().__init__(*args, **kwargs)
+        self.http_client = self.session
 
-    '''
-     * login(): To authenticate and login to get access token
-     * @param Login $loginObject Grant Type. Accepts "password"
-     * @return mixed response data that we get from API.
-    '''
-    def login(self, login_object):
-        body = login_object.prepare()
-        return self.post_fetch('', 'login', body)
-    
-    '''
-     * add_contact() : To add contact in Meet Hour Database.
-     * @param string $token - access token to make API calls.
-     * @param AddContact $addContactObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
+    # --------------------------------------------------------- 1.0.x helpers
 
-    def add_contact(self, token, add_contact_object):
-        body = add_contact_object.prepare()
-        return self.post_fetch(token, 'add_contact', body)
-    
-    '''
-     * contacts() : To get all the contacts available on Meet Hour account.
-     * @param string $token - access token to make API calls.
-     * @param ContactsList $contactsListObject - API call body.
-     * @return mixed response data that we get from API.
-    ''' 
-    def contacts(self,token, contacts_object):
-        body = contacts_object.prepare()
-        return self.post_fetch(token,'contacts',body)
-    
-    '''
-     * edit_contact() : To edit a specific contact.
-     * @param string $token - access token to make API calls.
-     * @param EditContact $editContactObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def edit_contact(self, token, edit_contact_object):
-        body = edit_contact_object.prepare()
-        return self.post_fetch(token,'edit_contact',body)
-    
-    '''
-     * edit_meeting() : To Edit a specific meeting.
-     * @param string $token - access token to make API calls.
-     * @param EditMeeting $editMeetingObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def edit_meeting(self,token,edit_meeting_object):
-        body = edit_meeting_object.prepare()
-        return self.post_fetch(token,'edit_meeting',body)
-    
-    '''
-     * generateJwt() : JWT is needed to join the meeting with user information. Usually used if Moderator is joining.
-     * @param string $token - access token to make API calls.
-     * @param GenerateJwt $generateJwtObject - API call body.
-     * @return mixed response data that we get from API.   
-    ''' 
-    def generate_jwt(self,token,generate_jwt_object):
-        body = generate_jwt_object.prepare()
-        return self.post_fetch(token,'generate_jwt',body)
-    
-    ''' 
-     * schedule_meeting() : Function to hit a Schedule Meeting API.
-     * @param string $token - access token to make API calls.
-     * @param ScheduleMeeting $scheduleMeetingObject - API call body. 
-     * @return mixed response data that we get from API.
-    ''' 
-    def schedule_meeting(self,token,schedule_meeting_object):
-        body = schedule_meeting_object.prepare()
-        return self.post_fetch(token,'schedule_meeting',body)
-    
-    ''' 
-     * completed_meetings() : To get all the Completed Meetings.
-     * @param string $token - access token to make API calls.
-     * @param CompletedMeetings $completedMeetings - API call body.
-     * @return mixed respos$e data that we get from API.
-    ''' 
-    def completed_meetings(self,token,completed_meetings_object):
-        body = completed_meetings_object.prepare()
-        return self.post_fetch(token,'completed_meetings',body)
-    
-    ''' 
-     * missed_meetings() : To get all the Missed Meeting.
-     * @param string $token - access token to make API calls.
-     * @param MissedMeetings $missedMeetingsObject - API call body.
-     * @return mixed response data that we get from API.
-    ''' 
-    def missed_meetings(self,token,missed_meetings_object):
-        body = missed_meetings_object.prepare()
-        return self.post_fetch(token,'missed_meetings',body) 
-    
-    ''' 
-     * archive_meetings() : To get archive Meeting
-     * @param string $token - access token to make API calls.
-     * @param ArchiveMeeting $archiveMeeting - API call body.
-     * @return mixed response data that we get from API.
-    ''' 
-    def archive_meetings(self,token,archive_meetings_object):
-        body = archive_meetings_object.prepare()
-        return self.post_fetch(token,'archive_meetings',body) 
-    
-    '''
-     * upcoming_meetings() : Function to hit a Schedule Meeting API.
-     * @param string $token - access token to make API calls.
-     * @param UpcomingMeetings $upcomingMeetingsObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def upcoming_meetings(self,token,upcoming_meetings_object):
-        body = upcoming_meetings_object.prepare()
-        return self.post_fetch(token,'upcoming_meetings',body)
-    
-    '''
-     * viewMeeting() : To get information of specific meeting.
-     * @param string $token - access token to make API calls.
-     * @param ViewMeeting $viewMeetingObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def view_meetings(self,token,view_meetings_object):
-        body = view_meetings_object.prepare()
-        return self.post_fetch(token,'view_meetings',body)
-    '''
-     * recordingsList() : To get all the recording list.
-     * @param string $token - access token to make API calls.
-     * @param RecordingsList $recordingsListObject - API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def recordings_list(self,token,recordings_list_object):
-        body = recordings_list_object.prepare()
-        return self.post_fetch(token,'recordings_list',body)
-    '''
-     * getRefreshToken(): To get new token from refresh token
-     * @param string $token access token to make API calls.
-     * @param RefreshToken $refreshTokenObject API call body.
-     * @return mixed response data that we get from API.
-    '''
-    def refresh_token(self,token,refresh_token_object):
-        body = refresh_token_object.prepare()
-        return self.post_fetch(token,'refresh_token',body)
+    def api_endpoint_url(self, endpoint: str) -> Optional[str]:
+        """URL for a 1.0.x endpoint key (``"login"``, ``"schedule_meeting"``...)."""
+        name = LEGACY_ENDPOINTS.get(endpoint)
+        return self.build_url(ENDPOINTS_BY_NAME[name]) if name else None
 
-    #timezone
-    def time_zone(self,token,timezone_object):
-        body = timezone_object.prepare()
-        return self.post_fetch(token,'time_zone',body)
-    
-    #userdetails
-    def user_details(self,token,userdetails_object):
-        body = userdetails_object.prepare()
-        return self.post_fetch(token,'user_details',body)
-    
+    def substitute_path_parameter(self, endpoint: str, path_parm: Any) -> str:
+        return endpoint
+
+    def get_headers(self, token: str) -> Dict[str, str]:
+        if token:
+            return {"content-type": "application/json", "Authorization": "Bearer " + token}
+        return {"content-type": "application/json"}
+
+    def post_fetch(self, token: str, endpoint: str, body: Any, path_param: Any = None) -> Any:
+        """Send ``body`` to a 1.0.x endpoint key with ``token``. Raises on errors."""
+        name = LEGACY_ENDPOINTS.get(endpoint)
+        if name is None:
+            raise ValueError("Unknown endpoint: {}".format(endpoint))
+        return self._legacy(name, token, body)
+
+    def _legacy(self, name: str, token: Optional[str], request: Any) -> Any:
+        # 1.0.x sent whatever the type object prepared, with no client-side checks.
+        return self._request_endpoint(name, request, {}, token=token or "", validate=False)
+
+    @property
+    def contacts_module(self) -> Any:
+        """The contacts module (``MeetHourClient.contacts``)."""
+        return self._modules["contacts"]
+
+    # ---------------------------------------------- 1.0.x methods (deprecated)
+    # Methods whose names are also new flat methods accept both call styles:
+    # ``(token, type_object)`` as in 1.0.x, or ``(request=None, **fields)``.
+
+    def add_contact(self, token: Any = None, add_contact_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("addContact", token, add_contact_object)
+        return super().add_contact(token, **fields)
+
+    def contacts(self, token: str, contacts_object: Any) -> Any:  # type: ignore[override]
+        return self._legacy("listContacts", token, contacts_object)
+
+    def edit_contact(self, token: Any = None, edit_contact_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("editContact", token, edit_contact_object)
+        return super().edit_contact(token, **fields)
+
+    def edit_meeting(self, token: Any = None, edit_meeting_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("editMeeting", token, edit_meeting_object)
+        return super().edit_meeting(token, **fields)
+
+    def generate_jwt(self, token: Any = None, generate_jwt_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("generateJwt", token, generate_jwt_object)
+        return super().generate_jwt(token, **fields)
+
+    def schedule_meeting(self, token: Any = None, schedule_meeting_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("scheduleMeeting", token, schedule_meeting_object)
+        return super().schedule_meeting(token, **fields)
+
+    def completed_meetings(self, token: Any = None, completed_meetings_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("completedMeetings", token, completed_meetings_object)
+        return super().completed_meetings(token, **fields)
+
+    def missed_meetings(self, token: Any = None, missed_meetings_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("missedMeetings", token, missed_meetings_object)
+        return super().missed_meetings(token, **fields)
+
+    def archive_meetings(self, token: str, archive_meetings_object: Any) -> Any:
+        return self._legacy("archiveMeeting", token, archive_meetings_object)
+
+    def upcoming_meetings(self, token: Any = None, upcoming_meetings_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str):
+            return self._legacy("upcomingMeetings", token, upcoming_meetings_object)
+        return super().upcoming_meetings(token, **fields)
+
+    def view_meetings(self, token: str, view_meetings_object: Any) -> Any:
+        return self._legacy("viewMeeting", token, view_meetings_object)
+
+    def recordings_list(self, token: str, recordings_list_object: Any) -> Any:
+        return self._legacy("listRecordings", token, recordings_list_object)
+
+    def refresh_token(self, token: Any = None, refresh_token_object: Any = None, **fields: Any) -> Any:  # type: ignore[override]
+        if isinstance(token, str) or refresh_token_object is not None:
+            return self._request_endpoint(
+                "refreshToken", _to_dict(refresh_token_object), {}, token=token or "", validate=False
+            )
+        return super().refresh_token(token, **fields)
+
+    def time_zone(self, token: str, timezone_object: Any = None) -> Any:
+        return self._legacy("getTimezones", token, timezone_object)
+
+    def user_details(self, token: str, userdetails_object: Any = None) -> Any:
+        return self._legacy("getUserDetails", token, userdetails_object)
+
+
+__all__ = ["MHApiService", "LEGACY_ENDPOINTS"]

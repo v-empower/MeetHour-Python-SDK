@@ -2,7 +2,7 @@
 CONFERENCE_URL = "https://meethour.io"
 GRANT_TYPE = "password"
 GRANT_REFRESH_TYPE = "refresh_token"
-BASE_URL = 'https://api.meethour.io'
+BASE_URL = 'https://api.meethour.io'  # default only; pass MeetHourClient(base_url=...) per instance
 API_VERSION = 'v1.2'
 API_RELEASE = "v2.4.6"
 
